@@ -20,9 +20,9 @@ techCanvas에 글 한 편을 추가할 때 지키는 기준입니다. 사람이 
 
 - `src/content.config.ts`, `src/lib/*`, `src/components/site/*`, `src/layouts/*`, `src/pages/*`
 - `src/styles/*`, `src/components/viz/shared/*`
-- `README.md`, `package.json`, `astro.config.mjs`
+- `README.md`, `package.json`, `astro.config.mjs`, `vizlab/*`
 
-같은 이유로 `astro dev`, `astro build`, `astro check`, `npm install`은 실행하지 않습니다. 동시에 돌리면 서로의 캐시를 깨뜨립니다. 타입 확인은 `npx tsc --noEmit -p tsconfig.json`으로 하고, 자기 파일에서 난 오류만 봅니다.
+같은 이유로 `astro dev`, `astro build`, `astro check`, `npm install`은 실행하지 않습니다. 동시에 돌리면 서로의 캐시를 깨뜨립니다. 타입 확인은 `npx tsc --noEmit -p tsconfig.json`으로 하고, 자기 파일에서 난 오류만 봅니다. 그림을 눈으로 확인할 때는 아래 6장의 vizlab을 씁니다. 미리보기 환경을 따로 만들지 않습니다.
 
 ## 2. 머리말
 
@@ -139,6 +139,35 @@ import MyViz from '@/components/viz/spring/MyViz';
 - **CSS 클래스에는 그림마다 고유한 두세 글자 접두어를 붙입니다**(`ts-`, `tp-`, `bt-`처럼). 기존 접두어와 겹치지 않게 합니다.
 - **타입 검사가 엄격합니다.** 배열을 번호로 꺼내면 `undefined`일 수 있다고 보므로 `arr[i]!`처럼 씁니다. CSS 변수를 `style`에 넣을 때는 `as CSSProperties`를 붙입니다.
 - **조작할 수 있는 것은 `<button>`이나 `<input>`으로 만들고** 그림에는 `aria-label`로 지금 상태를 글로 적습니다.
+
+### 화면으로 확인하기: vizlab
+
+그림 하나만 글 페이지와 같은 글꼴·색·폭으로 띄워 보는 공용 미리보기입니다. 사이트(`astro dev`)와 따로 돌아서 다른 사람의 글이 깨져 있어도 영향을 받지 않고, 여러 작성자가 서버 하나를 같이 씁니다.
+
+1. 먼저 `http://localhost:4399/`가 열리는지 봅니다. 열리면 이미 누가 띄워 둔 것이니 그대로 씁니다.
+2. 안 열리면 `npm run viz`를 백그라운드로 **한 번만** 띄웁니다. 포트가 이미 쓰이고 있다는 오류가 나면 다른 사람이 막 띄운 것이니 1번으로 돌아갑니다. 새 파일은 서버를 다시 띄우지 않아도 목록에 저절로 들어옵니다.
+3. 브라우저 창을 쓸 때는 새 탭을 열어서 씁니다. 다른 사람이 쓰는 탭(특히 `seed`)을 다른 주소로 옮기지 않습니다.
+
+주소:
+
+| 주소 | 쓰임 |
+| --- | --- |
+| `http://localhost:4399/?c=spring/ConnectionPoolSim` | 고르는 화면. 테마, 화면 폭(375·768·넓은 화면), 글에서 쓰는 속성을 버튼으로 바꿔 봅니다 |
+| `http://localhost:4399/frame.html?c=spring/ConnectionPoolSim&theme=dark` | 그림만 있는 화면. 캡처하거나 자동으로 확인할 때 씁니다 |
+| 위 주소 끝에 `&props={"board":"propagation"}` | 글에서 넘기는 속성을 똑같이 넣어 봅니다 (JSON) |
+
+`c=`에는 `src/components/viz/` 아래 경로를 확장자 없이 적습니다. 그림만 있는 화면에서는 결과가 `window.__vizlab`에 담깁니다.
+
+```js
+window.__vizlab
+// { status: 'ok' | 'error', errors: [...], ssr: 'same' | 'differs' | 'error: …' }
+```
+
+- `status`가 `error`이면 그림 위에 빨간 상자로 오류 내용이 나옵니다.
+- `ssr`이 `differs`이면 서버에서 두 번 그린 결과가 서로 다르다는 뜻입니다. 처음 화면에 무작위 값이나 현재 시각을 썼을 가능성이 높고, 실제 글에서는 화면이 어긋납니다.
+- 휴대폰 폭은 고르는 화면의 "휴대폰 375" 버튼으로 봅니다. 그림이 iframe 안에 그려지므로 좁은 화면용 CSS까지 그대로 적용됩니다.
+
+여기서 확인한 것은 그림 단독의 모습입니다. 글 본문 안에서의 최종 확인은 글을 모은 뒤 통합 단계에서 한 번에 합니다.
 
 ## 7. 정확성
 

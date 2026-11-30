@@ -1,0 +1,237 @@
+/* vizlab 전용 스타일. 색과 글꼴은 사이트의 global.css 토큰을 그대로 쓴다. */
+
+/* ---------- frame.html: 그림 한 장 ---------- */
+.vizlab-shell {
+  padding: 1.5rem 0 2.5rem;
+}
+
+.vizlab-shell .prose > .figure {
+  margin-block: 0;
+}
+
+.vizlab-errors {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  max-height: 40vh;
+  overflow: auto;
+  background: var(--critical);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* ---------- index.html: 고르는 화면 ---------- */
+.vl {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.vl-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1rem 0.9rem 2rem;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.vl-side h1 {
+  margin: 0 0 0.8rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.vl-side h1 b {
+  font-weight: 760;
+  color: var(--accent);
+}
+
+.vl-side h2 {
+  margin: 1rem 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.vl-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vl-side li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.28rem 0.5rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vl-side li button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.vl-side li button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 650;
+}
+
+.vl-unused {
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.vl-filter {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.vl-main {
+  min-width: 0;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.vl-bar,
+.vl-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.vl-title {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+a.viz-btn {
+  text-decoration: none;
+}
+
+.vl-props {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.vl-label {
+  color: var(--ink-3);
+}
+
+.vl-props > button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.vl-props > button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.vl-props code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.vl-props__edit {
+  display: flex;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 16rem;
+}
+
+.vl-props__edit input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.vl-error-line {
+  width: 100%;
+  margin: 0;
+  color: var(--critical);
+}
+
+.vl-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 0.8rem 0;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.vl-status[data-state='ok'] {
+  border-left-color: var(--good);
+}
+
+.vl-status[data-state='error'] {
+  border-left-color: var(--critical);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.vl-stage {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background-color: var(--surface-2);
+}
+
+.vl-stage iframe {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+}

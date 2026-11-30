@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "viz": "vite --config vizlab/vite.config.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
@@ -30,7 +31,9 @@
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.187.0",
-    "typescript": "^5.9.3"
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
   },
   "overrides": {
     "@astrojs/language-server": "2.16.6"
