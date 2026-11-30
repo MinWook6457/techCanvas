@@ -1,36 +1,54 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RelatedPosts from '../../components/post/RelatedPosts.astro';
+import SeriesNav from '../../components/post/SeriesNav.astro';
+import Toc from '../../components/post/Toc.astro';
+import { relatedPosts } from '../../components/post/related';
 import { categoryOf, categoryUrl } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
 import { getPosts, type Post } from '../../lib/posts';
+import { readingMinutes } from '../../lib/readingTime';
+import { seriesPlaceOf, type SeriesPlace } from '../../lib/series';
 import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  return posts.map((post, i) => {
+    const place = seriesPlaceOf(post.id, posts);
+    // 글 끝의 이전/다음: 시리즈에 속한 글은 시리즈 순서, 나머지는 날짜 순서를 따른다.
+    const prev = place ? place.prev : posts[i + 1];
+    const next = place ? place.next : posts[i - 1];
+    // 이전/다음으로 이미 보여 준 글은 관련 글에서 뺀다.
+    const shown = [prev, next].flatMap((p) => (p ? [p.id] : []));
+    return {
+      params: { slug: post.id },
+      props: { post, place, prev, next, related: relatedPosts(post, posts, shown) },
+    };
+  });
 }
 
 interface Props {
   post: Post;
-  newer?: Post;
-  older?: Post;
+  place?: SeriesPlace<Post>;
+  prev?: Post;
+  next?: Post;
+  related: Post[];
 }
 
-const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { post, place, prev, next, related } = Astro.props;
+const { Content, headings } = await render(post);
 const { title, description, date, category, visuals } = post.data;
+const minutes = readingMinutes(post.body);
 ---
 
 <BaseLayout title={title} description={description}>
-  <article>
+  <article class="post">
     <header class="post-header">
       <span class="eyebrow">
         <a href={categoryUrl(category)}>{categoryOf(category).name}</a>
         · <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        · <span>읽는 데 {minutes}분</span>
       </span>
       <h1>{title}</h1>
       <p class="lede">{description}</p>
@@ -45,27 +63,39 @@ const { title, description, date, category, visuals } = post.data;
       }
     </header>
 
+    {place && <SeriesNav place={place} />}
+    <Toc headings={headings} />
+
     <div class="prose">
       <Content />
     </div>
   </article>
 
   {
-    (older || newer) && (
-      <nav class="post-nav" aria-label="다른 글">
-        {older && (
-          <a class="prev" href={withBase(`/posts/${older.id}/`)}>
-            <small>← 이전 글</small>
-            {older.data.title}
+    (prev || next) && (
+      <nav class="post-nav" aria-label={place ? `${place.series.title} 시리즈의 이전 글과 다음 글` : '이전 글과 다음 글'}>
+        {prev && (
+          <a class="prev" href={withBase(`/posts/${prev.id}/`)}>
+            <small>{place ? `← 시리즈 이전 글 · ${place.index} / ${place.parts.length}` : '← 이전 글'}</small>
+            {prev.data.title}
           </a>
         )}
-        {newer && (
-          <a class="next" href={withBase(`/posts/${newer.id}/`)}>
-            <small>다음 글 →</small>
-            {newer.data.title}
+        {next && (
+          <a class="next" href={withBase(`/posts/${next.id}/`)}>
+            <small>{place ? `시리즈 다음 글 · ${place.index + 2} / ${place.parts.length} →` : '다음 글 →'}</small>
+            {next.data.title}
           </a>
         )}
       </nav>
     )
   }
+
+  <RelatedPosts posts={related} />
 </BaseLayout>
+
+<style>
+  /* 오른쪽 여백에 놓이는 목차(Toc.astro)의 기준점 */
+  .post {
+    position: relative;
+  }
+</style>

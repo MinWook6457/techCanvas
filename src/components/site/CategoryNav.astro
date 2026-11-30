@@ -1,23 +1,30 @@
 ---
-// 카테고리 목록. 넓은 화면에서는 글 목록 왼쪽에 세로로, 좁은 화면에서는 위쪽에 가로로 놓인다.
+// 카테고리와 태그 목록. 넓은 화면에서는 글 목록 왼쪽에 세로로, 좁은 화면에서는 위쪽에 가로로 놓인다.
+// 좁은 화면의 태그는 한 줄로만 두고 옆으로 밀어 보게 해서 글 목록을 아래로 밀어내지 않는다.
 import { CATEGORIES, type CategoryId } from '../../lib/categories';
 import { countByCategory, listUrl, type Post } from '../../lib/posts';
+import { countByTag } from '../../lib/tags';
 
 interface Props {
   /** 전체 글 (개수 표시용) */
   posts: Post[];
-  /** 지금 보고 있는 카테고리. 없으면 "전체" */
+  /** 지금 보고 있는 카테고리. 카테고리도 태그도 없으면 "전체" */
   current?: CategoryId;
+  /** 지금 보고 있는 태그(이름) */
+  currentTag?: string;
 }
-const { posts, current } = Astro.props;
+const { posts, current, currentTag } = Astro.props;
 const counts = countByCategory(posts);
+const tags = countByTag(posts);
+/** 넓은 화면의 왼쪽 단에 바로 보여 줄 태그 수. 나머지는 "더 보기"를 눌러야 나온다. */
+const TOP_TAGS = 10;
 ---
 
 <nav class="cat-nav" aria-labelledby="cat-nav-title">
   <h2 class="eyebrow" id="cat-nav-title">카테고리</h2>
   <ul>
     <li>
-      <a href={listUrl(undefined)} aria-current={current ? undefined : 'page'}>
+      <a href={listUrl(undefined)} aria-current={current || currentTag ? undefined : 'page'}>
         전체 <span>{posts.length}</span>
       </a>
     </li>
@@ -32,3 +39,37 @@ const counts = countByCategory(posts);
     }
   </ul>
 </nav>
+
+{
+  tags.length > 0 && (
+    <nav class="tag-nav" aria-labelledby="tag-nav-title">
+      <h2 class="eyebrow" id="tag-nav-title">태그</h2>
+      <ul>
+        {tags.map((t, i) => (
+          <li class:list={{ 'is-current': t.name === currentTag, 'is-extra': i >= TOP_TAGS && t.name !== currentTag }}>
+            <a href={listUrl({ tag: t.name })} aria-current={t.name === currentTag ? 'page' : undefined}>
+              {t.name} <span>{t.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {tags.length > TOP_TAGS && (
+        <button class="tag-nav__more" type="button" aria-expanded="false" data-more={`태그 ${tags.length - TOP_TAGS}개 더 보기`} data-less="접기">
+          태그 {tags.length - TOP_TAGS}개 더 보기
+        </button>
+      )}
+    </nav>
+    <script is:inline>
+      (function () {
+        var nav = document.querySelector('.tag-nav');
+        var btn = nav && nav.querySelector('.tag-nav__more');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var open = nav.toggleAttribute('data-open');
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? btn.dataset.less : btn.dataset.more;
+        });
+      })();
+    </script>
+  )
+}

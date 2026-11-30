@@ -1,0 +1,28 @@
+---
+// 태그별 글 목록의 2쪽 이후. 1쪽은 tag/[slug].astro 이다.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PostList from '../../../../components/site/PostList.astro';
+import { getPosts, laterPages } from '../../../../lib/posts';
+import { countByTag } from '../../../../lib/tags';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return countByTag(posts).flatMap((t) =>
+    laterPages(t.count).map((page) => ({
+      params: { slug: t.slug, page: String(page) },
+      props: { tag: t.name },
+    })),
+  );
+}
+
+interface Props {
+  tag: string;
+}
+const { tag } = Astro.props;
+const page = Number(Astro.params.page);
+const posts = await getPosts();
+---
+
+<BaseLayout wide title={`#${tag} ${page}쪽`} description={`'${tag}' 태그가 붙은 글 모음.`}>
+  <PostList posts={posts} tag={tag} page={page} />
+</BaseLayout>

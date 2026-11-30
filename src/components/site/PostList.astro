@@ -1,37 +1,47 @@
 ---
-// 글 목록 화면의 몸통: 왼쪽 카테고리, 오른쪽에 한 쪽 분량의 글 카드와 쪽 번호.
-// 홈과 카테고리 페이지, 그리고 각각의 2쪽 이후가 모두 이것을 쓴다.
+// 글 목록 화면의 몸통: 왼쪽 카테고리·태그, 오른쪽에 한 쪽 분량의 글 카드와 쪽 번호.
+// 홈과 카테고리 페이지, 태그 페이지, 그리고 각각의 2쪽 이후가 모두 이것을 쓴다.
 import CategoryNav from './CategoryNav.astro';
 import Pagination from './Pagination.astro';
 import PostCard from './PostCard.astro';
 import { categoryOf, type CategoryId } from '../../lib/categories';
-import { PAGE_SIZE, pageCount, type Post } from '../../lib/posts';
+import { PAGE_SIZE, pageCount, type ListScope, type Post } from '../../lib/posts';
+import { postsWithTag } from '../../lib/tags';
 
 interface Props {
   /** 공개된 글 전체 */
   posts: Post[];
+  /** 카테고리로 거를 때. tag 와 함께 쓰지 않는다. */
   category?: CategoryId;
+  /** 태그(이름)로 거를 때 */
+  tag?: string;
   page?: number;
   /** 목록 제목의 태그. 위에 소개 영역(h1)이 있는 홈 첫 화면에서만 h2 로 낮춘다. */
   heading?: 'h1' | 'h2';
 }
-const { posts, category, page = 1, heading: Heading = 'h1' } = Astro.props;
+const { posts, category, tag, page = 1, heading: Heading = 'h1' } = Astro.props;
 
-const info = category ? categoryOf(category) : undefined;
-const listed = category ? posts.filter((post) => post.data.category === category) : posts;
+const scope: ListScope = tag ? { tag } : category;
+const info = !tag && category ? categoryOf(category) : undefined;
+const listed = tag
+  ? postsWithTag(posts, tag)
+  : category
+    ? posts.filter((post) => post.data.category === category)
+    : posts;
 const pages = pageCount(listed.length);
 const shown = listed.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 ---
 
 <div class="list-layout" id="posts">
   <aside class="list-side">
-    <CategoryNav posts={posts} current={category} />
+    <CategoryNav posts={posts} current={tag ? undefined : category} currentTag={tag} />
   </aside>
 
   <section class="list-main" aria-labelledby="list-title">
     <header class="list-head">
       <div>
-        <Heading id="list-title">{info ? info.name : '전체 글'}</Heading>
+        {tag && <span class="eyebrow">태그</span>}
+        <Heading id="list-title">{tag ? `#${tag}` : info ? info.name : '전체 글'}</Heading>
         {info && <p>{info.description}</p>}
       </div>
       <span class="list-head__count">
@@ -49,10 +59,10 @@ const shown = listed.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
           ))}
         </ul>
       ) : (
-        <p class="cat-empty">이 카테고리에는 아직 글이 없습니다.</p>
+        <p class="cat-empty">{tag ? '이 태그가 붙은 글이 아직 없습니다.' : '이 카테고리에는 아직 글이 없습니다.'}</p>
       )
     }
 
-    <Pagination category={category} page={page} pages={pages} />
+    <Pagination scope={scope} page={page} pages={pages} />
   </section>
 </div>

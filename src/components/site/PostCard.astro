@@ -3,13 +3,15 @@ import PostThumb from './PostThumb.astro';
 import { categoryOf } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
 import type { Post } from '../../lib/posts';
+import { readingMinutes } from '../../lib/readingTime';
 import { withBase } from '../../lib/url';
 
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
-const { title, description, date, category, visuals, thumb } = post.data;
+const { title, description, date, category, visuals, thumb, tags } = post.data;
+const minutes = readingMinutes(post.body);
 ---
 
 <a class="post-card" href={withBase(`/posts/${post.id}/`)}>
@@ -20,15 +22,25 @@ const { title, description, date, category, visuals, thumb } = post.data;
     <div class="post-card__meta">
       <span>{categoryOf(category).name}</span>
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <span title={`읽는 데 약 ${minutes}분`}>{minutes}분</span>
     </div>
     <h2>{title}</h2>
     <p>{description}</p>
     {
-      visuals.length > 0 && (
+      // 카드 전체가 링크라서 태그는 글자로만 보여 준다 (링크 안에 링크를 넣을 수 없다)
+      (visuals.length > 0 || tags.length > 0) && (
         <div class="badges">
           {visuals.map((v) => (
             <span class="badge">{v}</span>
           ))}
+          {tags.length > 0 && (
+            <span class="post-card__tags">
+              <span class="sr-only">태그: </span>
+              {tags.map((t) => (
+                <span>#{t}</span>
+              ))}
+            </span>
+          )}
         </div>
       )
     }

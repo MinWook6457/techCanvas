@@ -1,14 +1,14 @@
 ---
 // 글 목록 아래의 쪽 번호. 한 쪽뿐이면 아무것도 그리지 않는다.
-import type { CategoryId } from '../../lib/categories';
-import { listUrl } from '../../lib/posts';
+import { listUrl, type ListScope } from '../../lib/posts';
 
 interface Props {
-  category?: CategoryId;
+  /** 목록을 거르는 기준(카테고리 또는 태그). 없으면 전체 글 */
+  scope?: ListScope;
   page: number;
   pages: number;
 }
-const { category, page, pages } = Astro.props;
+const { scope, page, pages } = Astro.props;
 
 /** 처음·끝과 현재 쪽 앞뒤 한 칸만 남기고, 건너뛴 자리는 null 로 표시한다. */
 function visiblePages(): (number | null)[] {
@@ -25,7 +25,7 @@ function visiblePages(): (number | null)[] {
   pages > 1 && (
     <nav class="pagination" aria-label="쪽 이동">
       {page > 1 ? (
-        <a class="pagination__step" href={listUrl(category, page - 1)} rel="prev">
+        <a class="pagination__step" href={listUrl(scope, page - 1)} rel="prev">
           ← 이전
         </a>
       ) : (
@@ -39,7 +39,7 @@ function visiblePages(): (number | null)[] {
             <li aria-hidden="true">…</li>
           ) : (
             <li>
-              <a href={listUrl(category, p)} aria-current={p === page ? 'page' : undefined} aria-label={`${p}쪽`}>
+              <a href={listUrl(scope, p)} aria-current={p === page ? 'page' : undefined} aria-label={`${p}쪽`}>
                 {p}
               </a>
             </li>
@@ -47,7 +47,7 @@ function visiblePages(): (number | null)[] {
         )}
       </ol>
       {page < pages ? (
-        <a class="pagination__step" href={listUrl(category, page + 1)} rel="next">
+        <a class="pagination__step" href={listUrl(scope, page + 1)} rel="next">
           다음 →
         </a>
       ) : (

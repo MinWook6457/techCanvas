@@ -1,0 +1,154 @@
+---
+// 글 위쪽에 놓는 시리즈 상자. 접어 두었다가 펼치면 시리즈의 글 전체가 나온다.
+import type { Post } from '../../lib/posts';
+import type { SeriesPlace } from '../../lib/series';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  place: SeriesPlace<Post>;
+}
+const { series, parts, index } = Astro.props.place;
+---
+
+<nav class="series" aria-label={`${series.title} 시리즈`}>
+  <details>
+    <summary>
+      <span class="eyebrow">시리즈</span>
+      <strong>{series.title}</strong>
+      <span class="series__count">
+        {index + 1} / {parts.length}
+      </span>
+      <svg class="series__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </summary>
+    <ol>
+      {
+        parts.map((part, i) => (
+          <li>
+            {i === index ? (
+              <a href={withBase(`/posts/${part.id}/`)} aria-current="page">
+                {part.data.title}
+                <span class="series__here">지금 읽는 글</span>
+              </a>
+            ) : (
+              <a href={withBase(`/posts/${part.id}/`)}>{part.data.title}</a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+</nav>
+
+<style>
+  .series {
+    max-width: var(--measure);
+    margin: 0 auto 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    list-style: none;
+    line-height: 1.4;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary strong {
+    font-size: 0.9688rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .series__count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .series__chevron {
+    flex: none;
+    color: var(--ink-3);
+    transition: transform 160ms ease;
+  }
+
+  details[open] .series__chevron {
+    transform: rotate(180deg);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.6rem;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    counter-reset: part;
+  }
+
+  li {
+    counter-increment: part;
+  }
+
+  li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  li a::before {
+    content: counter(part);
+    flex: none;
+    width: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-align: right;
+  }
+
+  li a:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  li a[aria-current='page'] {
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+
+  li a[aria-current='page']::before {
+    color: inherit;
+  }
+
+  .series__here {
+    flex: none;
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 34rem) {
+    .series__here {
+      display: none;
+    }
+  }
+</style>

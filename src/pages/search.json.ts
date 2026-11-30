@@ -13,6 +13,8 @@ export interface SearchEntry {
   title: string;
   description: string;
   category: string;
+  /** 글 머리말의 태그 이름 */
+  tags: string[];
   date: string;
   /** 마크다운 문법과 컴포넌트 태그를 걷어 낸 본문 */
   body: string;
@@ -50,6 +52,7 @@ export const GET: APIRoute = async () => {
     title: post.data.title,
     description: post.data.description,
     category: categoryOf(post.data.category).name,
+    tags: post.data.tags,
     date: formatDate(post.data.date),
     body: toPlainText(post.body ?? ''),
   }));

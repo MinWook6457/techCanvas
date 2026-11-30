@@ -1,0 +1,22 @@
+---
+// 태그별 글 목록의 1쪽. 주소의 슬러그는 src/lib/tags.ts 에서 정한다.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/site/PostList.astro';
+import { getPosts } from '../../lib/posts';
+import { countByTag } from '../../lib/tags';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return countByTag(posts).map((t) => ({ params: { slug: t.slug }, props: { tag: t.name } }));
+}
+
+interface Props {
+  tag: string;
+}
+const { tag } = Astro.props;
+const posts = await getPosts();
+---
+
+<BaseLayout wide title={`#${tag}`} description={`'${tag}' 태그가 붙은 글 모음.`}>
+  <PostList posts={posts} tag={tag} />
+</BaseLayout>

@@ -21,7 +21,16 @@ interface Props {
     | 'pool'
     | 'nio'
     | 'beans'
-    | 'isolation';
+    | 'isolation'
+    | 'building'
+    | 'handshake'
+    | 'dns'
+    | 'cdn'
+    | 'stages'
+    | 'bluegreen'
+    | 'autoscale'
+    | 'cores'
+    | 'stream';
 }
 const threadBars = [86, 132, 48, 110, 24];
 const idleConnections = [
@@ -291,6 +300,136 @@ const clusters = [
         {[104, 208].map((x) => <circle cx={x} cy="124" r="8" class="t-hot t-ringed" />)}
         <rect x="150" y="76" width="36" height="12" rx="4" class="t-node" />
         <rect x="150" y="92" width="36" height="12" rx="4" class="t-aqua" />
+      </g>
+    )
+  }
+  {
+    kind === 'building' && (
+      <g>
+        <path d="M36 148.5H284" class="t-base" />
+        <rect x="84" y="22" width="152" height="126" rx="8" class="t-node" />
+        <path d="M84 64H236M84 106H236" class="t-edge" />
+        <path d="M208 43 V166 H296" class="t-rail" />
+        <path d="M126 43 H196" class="t-path" />
+        {[43, 85, 127].map((y) => <rect x="196" y={y - 8} width="24" height="16" rx="4" class="t-fill t-ringed" />)}
+        {[85, 127].map((y) => [104, 136].map((x) => <rect x={x} y={y - 7} width="22" height="14" rx="3" class="t-mute" />))}
+        <rect x="136" y="36" width="22" height="14" rx="3" class="t-mute" />
+        <rect x="104" y="36" width="22" height="14" rx="3" class="t-hot" />
+      </g>
+    )
+  }
+  {
+    kind === 'handshake' && (
+      <g>
+        <path d="M92 90 H136 M184 90 H228" class="t-link t-link--on" />
+        <rect x="36" y="64" width="56" height="52" rx="10" class="t-node" />
+        <rect x="228" y="64" width="56" height="52" rx="10" class="t-node" />
+        <path d="M50 82h28M50 96h18" class="t-ink" />
+        <path d="M242 82h28M242 96h28" class="t-ink" />
+        <path d="M148 80 V68 a12 12 0 0 1 24 0 V80" class="t-rail t-rail--hot" />
+        <rect x="138" y="78" width="44" height="34" rx="8" class="t-hot" />
+        <path d="M160 91v8" class="t-onfill" />
+        <circle cx="64" cy="140" r="7" class="t-aqua" />
+        <circle cx="256" cy="140" r="7" class="t-aqua" />
+        <path d="M64 124v6M256 124v6" class="t-ink" />
+      </g>
+    )
+  }
+  {
+    kind === 'dns' && (
+      <g>
+        <path d="M94 90 L132 41 M94 90 H176" class="t-link t-link--solid" />
+        <path d="M94 90 L220 139" class="t-path" />
+        <path d="M186 52 V79 M230 101 V128" class="t-edge" />
+        <rect x="30" y="78" width="64" height="24" rx="7" class="t-chip" />
+        <path d="M42 90h18M66 90h16" class="t-ink" />
+        <rect x="132" y="30" width="64" height="22" rx="6" class="t-node" />
+        <rect x="176" y="79" width="64" height="22" rx="6" class="t-node" />
+        <rect x="220" y="128" width="64" height="22" rx="6" class="t-hot" />
+        <path d="M146 41h36M190 90h36" class="t-ink" />
+        <path d="M234 139h36" class="t-onfill" />
+      </g>
+    )
+  }
+  {
+    kind === 'cdn' && (
+      <g>
+        <path d="M160 90 L64 46 M160 90 L64 134 M160 90 L256 46 M160 90 L256 134 M160 90 V26" class="t-link" />
+        <path d="M292 100 L256 134" class="t-path" />
+        <rect x="132" y="68" width="56" height="44" rx="10" class="t-node t-node--blue" />
+        <path d="M146 83h28M146 97h18" class="t-ink" />
+        {[[64, 46], [64, 134], [256, 46], [160, 26]].map(([x, y]) => <circle cx={x} cy={y} r="11" class="t-aqua t-ringed" />)}
+        <circle cx="256" cy="134" r="12" class="t-hot t-ringed" />
+        <circle cx="292" cy="100" r="6" class="t-mute" />
+      </g>
+    )
+  }
+  {
+    kind === 'stages' && (
+      <g>
+        <path d="M46 78 H274" class="t-rail" />
+        {[64, 128, 192, 256].map((x, i) => (
+          <rect x={x - 19} y="59" width="38" height="38" rx="10" class={i < 2 ? 't-fill t-ringed' : i === 2 ? 't-hot t-ringed' : 't-node'} />
+        ))}
+        <path d="M56 78l6 6l10-12M120 78l6 6l10-12" class="t-onfill" />
+        <path d="M184 78h16" class="t-onfill" />
+        {[64, 128, 192].map((x, i) => <path d={`M${x - 16} 116h32M${x - 16} 128h${i === 2 ? 12 : 22}`} class="t-ink" />)}
+      </g>
+    )
+  }
+  {
+    kind === 'bluegreen' && (
+      <g>
+        <path d="M24 90 H84" class="t-path" />
+        <path d="M78 82 L90 90 L78 98 Z" class="t-hot" />
+        <path d="M130 80 L196 52" class="t-link" />
+        <path d="M130 100 L196 128" class="t-path" />
+        <circle cx="114" cy="90" r="22" class="t-node t-node--blue" />
+        <path d="M106 84 L124 98" class="t-ink" />
+        <rect x="196" y="28" width="88" height="48" rx="10" class="t-fill" />
+        <rect x="196" y="104" width="88" height="48" rx="10" class="t-aqua" />
+        <path d="M212 45h56M212 60h30M212 121h56M212 136h30" class="t-onfill" />
+      </g>
+    )
+  }
+  {
+    kind === 'autoscale' && (
+      <g>
+        {[1, 2, 3, 4].map((n, i) =>
+          Array.from({ length: n }, (_, k) => (
+            <rect x={56 + i * 56} y={134 - k * 20} width="40" height="16" rx="4" class={i === 3 && k === 3 ? 't-hot' : 't-fill'} />
+          )),
+        )}
+        <path d="M44 152.5H284" class="t-base" />
+        <path d="M48 104 C104 100 140 76 180 48 S252 24 276 22" class="t-path" />
+        <circle cx="276" cy="22" r="6" class="t-hot t-ringed" />
+      </g>
+    )
+  }
+  {
+    kind === 'cores' && (
+      <g>
+        {[0, 1, 2, 3].map((i) => <rect x={40 + (i % 2) * 42} y={50 + Math.floor(i / 2) * 42} width="36" height="36" rx="7" class="t-fill" />)}
+        <path d="M134.5 36V144" class="t-base" />
+        {Array.from({ length: 48 }, (_, i) => (
+          <rect x={152 + (i % 8) * 17} y={42 + Math.floor(i / 8) * 17} width="12" height="12" rx="3" class="t-hot" />
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === 'stream' && (
+      <g>
+        <path d="M100 76 H124" class="t-path" />
+        <rect x="36" y="44" width="64" height="64" rx="12" class="t-node t-node--blue" />
+        <path d="M52 66h32M52 78h32M52 90h20" class="t-ink" />
+        <rect x="124" y="64" width="38" height="24" rx="7" class="t-chip" />
+        <rect x="168" y="64" width="50" height="24" rx="7" class="t-chip" />
+        <rect x="224" y="64" width="30" height="24" rx="7" class="t-chip" />
+        <rect x="260" y="64" width="34" height="24" rx="7" class="t-chip t-chip--next" />
+        <rect x="36" y="128" width="82" height="10" rx="3" class="t-mute" />
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <rect x={124 + i * 19} y="128" width="13" height="10" rx="3" class={i === 8 ? 't-hot' : 't-fill'} />)}
+        <path d="M30 144.5H296" class="t-base" />
       </g>
     )
   }

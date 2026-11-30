@@ -22,7 +22,7 @@ import { withBase } from '../../lib/url';
       type="text"
       inputmode="search"
       enterkeyhint="go"
-      placeholder="제목, 본문, 카테고리로 검색"
+      placeholder="제목, 본문, 태그로 검색"
       autocomplete="off"
       spellcheck="false"
       role="combobox"
@@ -42,7 +42,7 @@ import { withBase } from '../../lib/url';
 
   interface Indexed extends SearchEntry {
     /** 소문자로 바꿔 둔 사본. 비교는 전부 이쪽으로 한다. */
-    lc: { title: string; description: string; category: string; body: string };
+    lc: { title: string; description: string; category: string; tags: string[]; body: string };
   }
 
   const dialog = document.querySelector<HTMLDialogElement>('dialog.search')!;
@@ -72,6 +72,7 @@ import { withBase } from '../../lib/url';
             title: e.title.toLowerCase(),
             description: e.description.toLowerCase(),
             category: e.category.toLowerCase(),
+            tags: (e.tags ?? []).map((t) => t.toLowerCase()),
             body: e.body.toLowerCase(),
           },
         })),
@@ -83,7 +84,7 @@ import { withBase } from '../../lib/url';
     return index;
   }
 
-  /** 검색어를 전부 포함한 글만 남기고, 제목에 맞은 글을 앞에 둔다. */
+  /** 검색어를 전부 포함한 글만 남기고, 제목에 맞은 글을 앞에 둔다. 태그는 통째로 맞으면 더 쳐 준다. */
   function search(entries: Indexed[], terms: string[]): Indexed[] {
     const scored: { entry: Indexed; score: number }[] = [];
     for (const entry of entries) {
@@ -93,6 +94,7 @@ import { withBase } from '../../lib/url';
           (entry.lc.title.includes(term) ? 10 : 0) +
           (entry.lc.description.includes(term) ? 4 : 0) +
           (entry.lc.category.includes(term) ? 3 : 0) +
+          (entry.lc.tags.includes(term) ? 8 : entry.lc.tags.some((t) => t.includes(term)) ? 5 : 0) +
           (entry.lc.body.includes(term) ? 1 : 0);
         if (s === 0) {
           score = 0;
@@ -169,6 +171,12 @@ import { withBase } from '../../lib/url';
         meta.className = 'search__meta';
         appendHighlighted(meta, entry.category, terms);
         meta.append(` · ${entry.date}`);
+        if (entry.tags?.length) {
+          const tags = document.createElement('span');
+          tags.className = 'search__tags';
+          appendHighlighted(tags, ` · ${entry.tags.map((t) => `#${t}`).join(' ')}`, terms);
+          meta.append(tags);
+        }
 
         const title = document.createElement('strong');
         appendHighlighted(title, entry.title, terms);

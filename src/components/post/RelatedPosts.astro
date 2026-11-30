@@ -1,0 +1,109 @@
+---
+// 글 끝에 붙는 관련 글 카드. 무엇을 고를지는 related.ts 가 정한다.
+import PostThumb from '../site/PostThumb.astro';
+import { categoryOf } from '../../lib/categories';
+import type { Post } from '../../lib/posts';
+import { readingMinutes } from '../../lib/readingTime';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <aside class="related" aria-labelledby="related-title">
+      <h2 class="eyebrow" id="related-title">
+        함께 읽으면 좋은 글
+      </h2>
+      <ul>
+        {posts.map((post) => (
+          <li>
+            <a class="post-card related__card" href={withBase(`/posts/${post.id}/`)}>
+              <div class="post-card__thumb">
+                <PostThumb kind={post.data.thumb} />
+              </div>
+              <div class="post-card__body">
+                <div class="post-card__meta">
+                  <span>{categoryOf(post.data.category).name}</span>
+                  <span>{readingMinutes(post.body)}분</span>
+                </div>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .related {
+    max-width: var(--wide);
+    margin: 4rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .related > h2 {
+    margin: 0 0 1rem;
+    font-weight: 500;
+  }
+
+  .related ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related__card :global(.post-card__body) {
+    gap: 0.4rem;
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .related__card h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .related__card p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* 좁은 화면에서는 썸네일을 빼고 한 줄에 하나씩 쌓는다 */
+  @media (max-width: 48rem) {
+    .related {
+      max-width: var(--measure);
+    }
+
+    .related ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .related__card :global(.post-card__thumb) {
+      display: none;
+    }
+
+    .related__card p {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+</style>

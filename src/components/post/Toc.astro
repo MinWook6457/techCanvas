@@ -1,0 +1,237 @@
+---
+// 글의 목차 (h2, h3).
+// 좁은 화면: 본문 위에 접힌 <details> 로 나온다.
+// 넓은 화면: 그림(--wide)과 겹치지 않을 만큼 여백이 생기면 오른쪽 여백에 붙어 따라오고, 지금 읽는 절을 표시한다.
+// 오른쪽 목차는 가장 가까운 position: relative 조상(글 페이지의 .post)을 기준으로 놓인다.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length >= 2 && (
+    <>
+      <nav class="toc-inline" aria-label="목차">
+        <details>
+          <summary>
+            <span class="eyebrow">목차</span>
+            <span class="toc-inline__count">{items.length}개 절</span>
+            <svg class="toc-inline__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <ol>
+            {items.map((h) => (
+              <li class:list={{ sub: h.depth === 3 }}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </nav>
+
+      <div class="toc-side">
+        <nav aria-label="목차" data-toc>
+          <p class="eyebrow">목차</p>
+          <ol>
+            {items.map((h) => (
+              <li class:list={{ sub: h.depth === 3 }}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </>
+  )
+}
+
+<script>
+  // 지금 읽는 절을 오른쪽 목차에 표시한다.
+  // 제목이 헤더 바로 아래의 기준선을 넘을 때마다 "기준선 위에 있는 마지막 제목"을 다시 고른다.
+  const nav = document.querySelector<HTMLElement>('[data-toc]');
+
+  if (nav && 'IntersectionObserver' in window) {
+    /** 화면 위에서 이만큼 내려온 곳이 기준선. 헤더(60px) + scroll-margin-top(80px) 보다 조금 아래. */
+    const LINE = 100;
+
+    const links = new Map<Element, HTMLAnchorElement>();
+    for (const link of nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (heading) links.set(heading, link);
+    }
+    const headings = [...links.keys()];
+    let current: HTMLAnchorElement | undefined;
+
+    const update = () => {
+      let active: HTMLAnchorElement | undefined;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > LINE) break;
+        active = links.get(heading);
+      }
+      if (active === current) return;
+      current?.removeAttribute('aria-current');
+      active?.setAttribute('aria-current', 'location');
+      current = active;
+
+      // 목차가 길어 안에서 스크롤될 때, 표시된 항목이 보이는 범위에 들어오게 한다
+      if (active && nav.scrollHeight > nav.clientHeight) {
+        const top = active.offsetTop;
+        if (top < nav.scrollTop || top + active.offsetHeight > nav.scrollTop + nav.clientHeight) {
+          nav.scrollTop = top - nav.clientHeight / 2;
+        }
+      }
+    };
+
+    const observer = new IntersectionObserver(update, { rootMargin: `-${LINE}px 0px 0px 0px`, threshold: [0, 1] });
+    headings.forEach((heading) => observer.observe(heading));
+    update();
+  }
+</script>
+
+<style>
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    color: var(--ink-2);
+    text-decoration: none;
+    line-height: 1.5;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  /* ---------- 좁은 화면: 접힌 목차 ---------- */
+
+  .toc-inline {
+    max-width: var(--measure);
+    margin: 0 auto 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    list-style: none;
+    line-height: 1.4;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-inline__count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .toc-inline__chevron {
+    flex: none;
+    color: var(--ink-3);
+    transition: transform 160ms ease;
+  }
+
+  details[open] .toc-inline__chevron {
+    transform: rotate(180deg);
+  }
+
+  .toc-inline ol {
+    padding: 0.5rem 0.5rem 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .toc-inline a {
+    padding: 0.35rem 0.5rem;
+    border-radius: 9px;
+    font-size: 0.9375rem;
+  }
+
+  .toc-inline a:hover {
+    background: var(--surface-2);
+  }
+
+  .toc-inline .sub a {
+    padding-left: 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* ---------- 넓은 화면: 오른쪽 여백에 붙는 목차 ---------- */
+
+  .toc-side {
+    display: none;
+  }
+
+  /*
+   * 본문 틀(.shell)은 58rem(--wide)이다. 그 오른쪽에
+   * 간격 1.5rem + 목차 12.5rem + 화면 끝 여유 0.75rem 이 양쪽으로 들어가려면
+   * 58 + 2 × 14.75 = 87.5rem 이 필요하다. 그보다 좁으면 접힌 목차를 쓴다.
+   */
+  @media (min-width: 87.5rem) {
+    .toc-inline {
+      display: none;
+    }
+
+    .toc-side {
+      display: block;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(100% + 1.5rem);
+      width: 12.5rem;
+      padding-top: 3.75rem;
+    }
+
+    .toc-side nav {
+      position: sticky;
+      top: 5.25rem;
+      max-height: calc(100vh - 6.75rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .toc-side .eyebrow {
+      margin: 0 0 0.6rem;
+      padding-left: 0.85rem;
+    }
+
+    .toc-side ol {
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-side a {
+      margin-left: -1px;
+      padding: 0.3rem 0 0.3rem 0.85rem;
+      border-left: 2px solid transparent;
+      font-size: 0.8438rem;
+    }
+
+    .toc-side .sub a {
+      padding-left: 1.6rem;
+      font-size: 0.8125rem;
+    }
+
+    .toc-side a[aria-current] {
+      border-left-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+    }
+  }
+</style>

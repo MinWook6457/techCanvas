@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { CATEGORIES, categoryUrl, type CategoryId } from './categories';
+import { tagUrl } from './tags';
 import { withBase } from './url';
 
 /** 목록 한 쪽에 보여 줄 글 수. 2열 카드 4줄. */
@@ -9,13 +10,17 @@ export function pageCount(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
 
+/** 목록을 무엇으로 거르는지. 없으면 전체 글, 문자열이면 카테고리 id, { tag } 면 태그 이름이다. */
+export type ListScope = CategoryId | { tag: string } | undefined;
+
 /**
- * 글 목록의 주소. 1쪽은 홈(또는 카테고리 첫 화면)이고 2쪽부터 /page/2/ 가 붙는다.
+ * 글 목록의 주소. 1쪽은 홈(또는 카테고리·태그 첫 화면)이고 2쪽부터 /page/2/ 가 붙는다.
  * 홈 1쪽은 소개 영역을 건너뛰도록 #posts 로 보낸다.
  */
-export function listUrl(category: CategoryId | undefined, page = 1): string {
-  if (!category) return page === 1 ? withBase('/#posts') : withBase(`/page/${page}/`);
-  return page === 1 ? categoryUrl(category) : `${categoryUrl(category)}page/${page}/`;
+export function listUrl(scope?: ListScope, page = 1): string {
+  if (!scope) return page === 1 ? withBase('/#posts') : withBase(`/page/${page}/`);
+  const first = typeof scope === 'string' ? categoryUrl(scope) : tagUrl(scope.tag);
+  return page === 1 ? first : `${first}page/${page}/`;
 }
 
 /** 2쪽부터의 쪽 번호. getStaticPaths 에서 쓴다 (1쪽은 따로 있는 페이지가 맡는다). */
