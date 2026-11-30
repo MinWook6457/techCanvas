@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minwook6457.github.io/techCanvas/sitemap-index.xml

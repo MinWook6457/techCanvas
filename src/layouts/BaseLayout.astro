@@ -5,6 +5,20 @@ import '../styles/global.css';
 import '../styles/viz.css';
 import Logo from '../components/site/Logo.astro';
 import Search from '../components/site/Search.astro';
+import { categoryOf } from '../lib/categories';
+import { getPosts } from '../lib/posts';
+import {
+  OG_HEIGHT,
+  OG_WIDTH,
+  SITE_DESCRIPTION,
+  SITE_TAGLINE,
+  absoluteUrl,
+  canonicalUrl,
+  isHomePathname,
+  jsonLd,
+  ogImageUrl,
+  postIdFromPathname,
+} from '../lib/seo';
 import { withBase } from '../lib/url';
 
 interface Props {
@@ -21,6 +35,42 @@ const {
   description = '기술 개념을 애니메이션, 인터랙티브 그림, 3D로 풀어 설명하는 블로그',
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해하는 기술`;
+
+// --- 검색 엔진과 링크 미리보기용 값 ---
+// 글 페이지 파일이 따로 알려 주지 않아도, 주소가 <base>/posts/<slug>/ 이면 그 글을 찾아 쓴다.
+const { pathname } = Astro.url;
+const canonical = canonicalUrl(pathname);
+const postId = postIdFromPathname(pathname);
+const post = postId ? (await getPosts()).find((p) => p.id === postId) : undefined;
+const ogImage = ogImageUrl(post?.id);
+const ogImageAlt = post ? `${post.data.title} · ${categoryOf(post.data.category).name}` : `${SITE} · ${SITE_TAGLINE}`;
+
+const publisher = { '@type': 'Organization', name: SITE, url: absoluteUrl('/') };
+const structuredData = post
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      datePublished: post.data.date.toISOString(),
+      url: canonical,
+      mainEntityOfPage: canonical,
+      image: ogImage,
+      inLanguage: 'ko-KR',
+      articleSection: categoryOf(post.data.category).name,
+      author: publisher,
+      publisher,
+    }
+  : isHomePathname(pathname)
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE,
+        description: SITE_DESCRIPTION,
+        url: canonical,
+        inLanguage: 'ko-KR',
+      }
+    : undefined;
 ---
 
 <!doctype html>
@@ -32,6 +82,25 @@ const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해�
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={post ? 'article' : 'website'} />
+    <meta property="og:site_name" content={SITE} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {post && <meta property="article:published_time" content={post.data.date.toISOString()} />}
+    {post && <meta property="article:section" content={categoryOf(post.data.category).name} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE} RSS`} href={absoluteUrl('/rss.xml')} />
+    {structuredData && <script type="application/ld+json" is:inline set:html={jsonLd(structuredData)} />}
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <!-- 첫 페인트 전에 테마를 정해 깜빡임을 막는다 -->
     <script is:inline>

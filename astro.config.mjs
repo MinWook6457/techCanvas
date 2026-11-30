@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 
 // GitHub Pages 에서는 사이트가 https://minwook6457.github.io/techCanvas/ 아래에 놓인다.
 const BASE = '/techCanvas';
@@ -30,12 +31,16 @@ export default defineConfig({
   site: 'https://minwook6457.github.io',
   base: BASE,
 
-  integrations: [mdx(), react()],
+  // sitemap 은 빌드할 때 dist/sitemap-index.xml 을 만든다 (public/robots.txt 가 이 주소를 가리킨다).
+  integrations: [mdx(), react(), sitemap()],
 
   // 화면 아래 떠 있는 개발 도구 막대가 그림을 가려서 꺼 둔다.
   devToolbar: { enabled: false },
 
   vite: {
+    // 링크 미리보기 그림을 굽는 resvg 는 네이티브 모듈(.node)이라 묶지 않고 그대로 불러 쓴다.
+    ssr: { external: ['@resvg/resvg-js'] },
+    optimizeDeps: { exclude: ['@resvg/resvg-js'] },
     build: {
       // three.js 묶음(약 1MB)은 3D 그림이 화면에 들어올 때만 따로 내려받으므로 경고 기준을 올려 둔다.
       chunkSizeWarningLimit: 1100,
