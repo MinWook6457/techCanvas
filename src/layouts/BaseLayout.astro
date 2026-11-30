@@ -4,6 +4,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/viz.css';
 import Logo from '../components/site/Logo.astro';
+import Search from '../components/site/Search.astro';
 import { withBase } from '../lib/url';
 
 interface Props {
@@ -50,6 +51,7 @@ const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해�
         </a>
         <nav class="site-nav" aria-label="주 메뉴">
           <a href={withBase('/#posts')}>글 목록</a>
+          <Search />
           <button class="theme-toggle" type="button" aria-label="밝은 테마 / 어두운 테마 전환">
             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
