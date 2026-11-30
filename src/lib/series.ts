@@ -47,6 +47,7 @@ export const SERIES: readonly Series[] = [
     slugs: [
       'gradient-descent-in-3d',
       'how-llms-generate-text',
+      'tokenization-bpe',
       'rag-and-embeddings',
       'how-ai-agents-use-tools',
       'why-gpus-for-ai',
