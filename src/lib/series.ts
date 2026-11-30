@@ -52,6 +52,7 @@ export const SERIES: readonly Series[] = [
       'rag-and-embeddings',
       'how-ai-agents-use-tools',
       'why-gpus-for-ai',
+      'model-quantization',
       'llm-inference-serving',
     ],
   },
