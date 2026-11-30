@@ -1,0 +1,24 @@
+---
+// 카테고리 글 목록의 2쪽 이후. 1쪽은 category/[id].astro 이다.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PostList from '../../../../components/site/PostList.astro';
+import { CATEGORIES, categoryOf, type CategoryId } from '../../../../lib/categories';
+import { getPosts, laterPages } from '../../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return CATEGORIES.flatMap((c) => {
+    const total = posts.filter((post) => post.data.category === c.id).length;
+    return laterPages(total).map((page) => ({ params: { id: c.id, page: String(page) } }));
+  });
+}
+
+const id = Astro.params.id as CategoryId;
+const page = Number(Astro.params.page);
+const category = categoryOf(id);
+const posts = await getPosts();
+---
+
+<BaseLayout wide title={`${category.name} ${page}쪽`} description={category.description}>
+  <PostList posts={posts} category={id} page={page} />
+</BaseLayout>

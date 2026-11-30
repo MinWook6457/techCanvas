@@ -1,0 +1,18 @@
+---
+// 전체 글 목록의 2쪽 이후. 1쪽은 홈(index.astro)이다.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/site/PostList.astro';
+import { getPosts, laterPages } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return laterPages(posts.length).map((page) => ({ params: { page: String(page) } }));
+}
+
+const page = Number(Astro.params.page);
+const posts = await getPosts();
+---
+
+<BaseLayout wide title={`전체 글 ${page}쪽`}>
+  <PostList posts={posts} page={page} />
+</BaseLayout>

@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CategoryNav from '../components/site/CategoryNav.astro';
-import PostCard from '../components/site/PostCard.astro';
+import PostList from '../components/site/PostList.astro';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
 ---
 
-<BaseLayout>
+<BaseLayout wide>
   <section class="hero">
     <span class="eyebrow">눈으로 이해하는 기술</span>
     <h1>글로는 어려운 개념을,<br /><em>움직이는 그림</em>으로.</h1>
@@ -17,16 +16,5 @@ const posts = await getPosts();
     </p>
   </section>
 
-  <section id="posts" aria-label="글 목록">
-    <CategoryNav posts={posts} />
-    <ul class="post-grid">
-      {
-        posts.map((post) => (
-          <li>
-            <PostCard post={post} />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <PostList posts={posts} heading="h2" />
 </BaseLayout>

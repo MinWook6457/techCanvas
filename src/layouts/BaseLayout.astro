@@ -10,11 +10,14 @@ import { withBase } from '../lib/url';
 interface Props {
   title?: string;
   description?: string;
+  /** 글 목록처럼 옆에 메뉴가 붙는 화면은 폭을 넓게 쓴다 */
+  wide?: boolean;
 }
 
 const SITE = 'techCanvas';
 const {
   title,
+  wide = false,
   description = '기술 개념을 애니메이션, 인터랙티브 그림, 3D로 풀어 설명하는 블로그',
 } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해하는 기술`;
@@ -42,7 +45,7 @@ const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해�
       })();
     </script>
   </head>
-  <body>
+  <body class:list={{ 'is-wide': wide }}>
     <header class="site-header">
       <div class="shell site-header__inner">
         <a class="wordmark" href={withBase('/')} aria-label="techCanvas 홈">
@@ -70,7 +73,10 @@ const pageTitle = title ? `${title} · ${SITE}` : `${SITE} · 눈으로 이해�
     </main>
 
     <footer class="site-footer">
-      <div class="shell">techCanvas — 글로는 어려운 개념을 그림으로 설명합니다.</div>
+      <div class="shell">
+        <p>techCanvas — 글로는 어려운 개념을 그림으로 설명합니다.</p>
+        <p class="site-footer__note">이 블로그의 모든 글과 그림은 Anthropic의 AI, Claude로 제작했습니다.</p>
+      </div>
     </footer>
 
     <script is:inline>

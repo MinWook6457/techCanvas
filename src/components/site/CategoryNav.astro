@@ -1,8 +1,7 @@
 ---
-// 카테고리 탭. 홈과 카테고리 페이지 위쪽에 같은 모양으로 들어간다.
-import { CATEGORIES, categoryUrl, type CategoryId } from '../../lib/categories';
-import { countByCategory, type Post } from '../../lib/posts';
-import { withBase } from '../../lib/url';
+// 카테고리 목록. 넓은 화면에서는 글 목록 왼쪽에 세로로, 좁은 화면에서는 위쪽에 가로로 놓인다.
+import { CATEGORIES, type CategoryId } from '../../lib/categories';
+import { countByCategory, listUrl, type Post } from '../../lib/posts';
 
 interface Props {
   /** 전체 글 (개수 표시용) */
@@ -14,15 +13,22 @@ const { posts, current } = Astro.props;
 const counts = countByCategory(posts);
 ---
 
-<nav class="cat-nav" aria-label="카테고리">
-  <a href={withBase('/#posts')} aria-current={current ? undefined : 'page'}>
-    전체 <span>{posts.length}</span>
-  </a>
-  {
-    CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
-      <a href={`${categoryUrl(c.id)}#posts`} aria-current={current === c.id ? 'page' : undefined}>
-        {c.name} <span>{counts.get(c.id)}</span>
+<nav class="cat-nav" aria-labelledby="cat-nav-title">
+  <h2 class="eyebrow" id="cat-nav-title">카테고리</h2>
+  <ul>
+    <li>
+      <a href={listUrl(undefined)} aria-current={current ? undefined : 'page'}>
+        전체 <span>{posts.length}</span>
       </a>
-    ))
-  }
+    </li>
+    {
+      CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
+        <li>
+          <a href={listUrl(c.id)} aria-current={current === c.id ? 'page' : undefined}>
+            {c.name} <span>{counts.get(c.id)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </nav>
