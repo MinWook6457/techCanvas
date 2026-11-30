@@ -14,7 +14,7 @@ const posts = defineCollection({
     visuals: z.array(z.enum(['애니메이션', '인터랙티브', '3D'])).default([]),
     /** 목록 카드의 썸네일 그림. src/components/site/PostThumb.astro 참고. */
     thumb: z
-      .enum(['network', 'bars', 'surface', 'layers', 'tokens', 'vectors', 'agent', 'tree', 'graph', 'git', 'boot', 'nested', 'threads', 'pipeline'])
+      .enum(['network', 'bars', 'surface', 'layers', 'tokens', 'vectors', 'agent', 'tree', 'graph', 'git', 'boot', 'nested', 'threads', 'pipeline', 'dispatch', 'proxy', 'pool', 'nio', 'beans', 'isolation'])
       .optional(),
     draft: z.boolean().default(false),
   }),

@@ -97,7 +97,7 @@ function connView(conn: Conn, threads: Sim['threads']): { state: ConnState; labe
   if (conn.holder === null) return { state: 'free', label: '비어 있음' };
   const who = `exec-${conn.holder + 1}`;
   return threads[conn.holder]?.phase === 'api'
-    ? { state: 'held', label: `${who} · 외부 API 대기` }
+    ? { state: 'held', label: `${who} · API 대기` }
     : { state: 'db', label: `${who} · 쿼리 중` };
 }
 

@@ -2,6 +2,7 @@
 // 카테고리 탭. 홈과 카테고리 페이지 위쪽에 같은 모양으로 들어간다.
 import { CATEGORIES, categoryUrl, type CategoryId } from '../../lib/categories';
 import { countByCategory, type Post } from '../../lib/posts';
+import { withBase } from '../../lib/url';
 
 interface Props {
   /** 전체 글 (개수 표시용) */
@@ -14,7 +15,7 @@ const counts = countByCategory(posts);
 ---
 
 <nav class="cat-nav" aria-label="카테고리">
-  <a href="/#posts" aria-current={current ? undefined : 'page'}>
+  <a href={withBase('/#posts')} aria-current={current ? undefined : 'page'}>
     전체 <span>{posts.length}</span>
   </a>
   {

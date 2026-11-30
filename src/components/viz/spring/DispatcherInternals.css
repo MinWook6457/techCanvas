@@ -1,0 +1,470 @@
+.ds-svg {
+  min-width: 640px;
+}
+
+/* ---- 조작부 ---- */
+
+/* 버튼이 여섯 개라 좁은 화면에서는 줄을 바꾼다 */
+.ds .viz-seg {
+  flex-wrap: wrap;
+}
+
+.ds-twist {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+/* ---- 테두리: DispatcherServlet 과 그 안의 HandlerAdapter ---- */
+.ds-region {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.ds-region--inner {
+  fill: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.ds-svg .ds-region__name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink-3);
+}
+
+/* ---- 본선 ---- */
+.ds-rail {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.ds-rail--on {
+  stroke: var(--s2);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.ds-rail--on[data-on] {
+  opacity: 1;
+}
+
+.ds-stem {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.ds-stop circle {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  transition:
+    fill 260ms ease,
+    stroke 260ms ease;
+}
+
+.ds-stop[data-state='seen'] circle {
+  fill: var(--s2);
+  stroke: var(--surface);
+}
+
+/* 예외가 난 자리: 색과 함께 가위표를 그린다 */
+.ds-stop[data-state='fail'] circle {
+  fill: var(--critical);
+  stroke: var(--surface);
+}
+
+.ds-stop path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ds-svg .ds-end {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.ds-svg .ds-status {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ds-status[data-tone='ok'] {
+  fill: var(--good);
+}
+
+.ds-status[data-tone='error'] {
+  fill: var(--critical);
+}
+
+/* ---- 본선 위의 네 가지 일 ---- */
+.ds-box rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease,
+    fill 260ms ease;
+}
+
+.ds-svg .ds-box__title {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 720;
+  fill: var(--ink-2);
+  transition: fill 260ms ease;
+}
+
+.ds-svg .ds-box__code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.ds-svg .ds-box__stop {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink-3);
+}
+
+.ds-box[data-state='seen'] rect {
+  stroke: var(--s1);
+  stroke-width: 2;
+}
+
+.ds-box[data-state='now'] rect {
+  stroke: var(--s2);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--s2) 9%, var(--surface));
+}
+
+.ds-box[data-state='fail'] rect {
+  stroke: var(--critical);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--critical) 8%, var(--surface));
+}
+
+.ds-box:not([data-state='idle']) .ds-box__title {
+  fill: var(--ink);
+}
+
+.ds-box:not([data-state='idle']) .ds-box__code,
+.ds-box:not([data-state='idle']) .ds-box__stop {
+  fill: var(--ink-2);
+}
+
+/* ---- 갈림길과 예외가 가는 길 ---- */
+.ds-drop line,
+.ds-side {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ds-svg .ds-drop text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-3);
+}
+
+.ds-drop[data-on] text {
+  fill: var(--critical);
+  font-weight: 700;
+}
+
+.ds-side--on,
+.ds-side[data-on] {
+  stroke: var(--critical);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.ds-arrow {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ds-arrow[data-on] {
+  stroke: var(--critical);
+  stroke-width: 2.4;
+}
+
+/* ---- 예외 처리기 사슬 ---- */
+.ds-svg .ds-note {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-3);
+}
+
+.ds-svg .ds-note--strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-2);
+}
+
+.ds-svg .ds-note__code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ds-cell rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease,
+    fill 260ms ease;
+}
+
+.ds-svg .ds-cell__title {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink-2);
+}
+
+.ds-svg .ds-cell__note {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+/* 풀지 못하고 다음 칸으로 넘긴 처리기는 점선, 예외를 푼 처리기는 굵은 실선 */
+.ds-cell[data-state='passed'] rect {
+  stroke: var(--critical);
+  stroke-dasharray: 5 4;
+}
+
+.ds-cell[data-state='resolved'] rect {
+  stroke: var(--critical);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--critical) 8%, var(--surface));
+}
+
+.ds-cell:not([data-state='idle']) .ds-cell__title {
+  fill: var(--ink);
+}
+
+.ds-cell:not([data-state='idle']) .ds-cell__note {
+  fill: var(--ink-2);
+}
+
+/* ---- 지금 요청이 있는 자리 ---- */
+.ds-token {
+  transition: transform 650ms cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.ds-token circle {
+  fill: var(--s2);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+  transition: fill 240ms ease;
+}
+
+.ds-token[data-tone='error'] circle {
+  fill: var(--critical);
+}
+
+.ds-token[data-tone='ok'] circle {
+  fill: var(--good);
+}
+
+.ds-token path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- 이 단계에 들어간 것과 나온 것 ---- */
+.ds-shapes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.5rem 0.6rem;
+  min-height: 11.25rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.ds-shapes[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ds-shapes__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+}
+
+.ds-card {
+  --kind: var(--neutral-fill);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--kind);
+  border-radius: 10px;
+  background: var(--surface);
+  animation: ds-in 320ms ease both;
+}
+
+.ds-card[data-kind='method'] {
+  --kind: var(--s3);
+}
+
+.ds-card[data-kind='object'] {
+  --kind: var(--s1);
+}
+
+.ds-card[data-kind='pick'] {
+  --kind: var(--ink);
+}
+
+.ds-card[data-kind='error'] {
+  --kind: var(--critical);
+  background: color-mix(in srgb, var(--critical) 6%, var(--surface));
+}
+
+.ds-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.75rem 0.35rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.ds-card__role {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+/* 모양의 이름표. 색 네모에 글자를 함께 적는다 */
+.ds-card__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.5rem 0.05rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.7188rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds-card__kind::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--kind);
+}
+
+.ds-card__label {
+  font-weight: 650;
+}
+
+.ds-card__lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0.75rem 0.7rem;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 기준 요청에서 바꾼 줄 */
+.ds-card__lines span[data-mark='changed'] {
+  margin-left: -0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--s2) 20%, transparent);
+  box-shadow: inset 3px 0 0 var(--s2);
+}
+
+.ds-card__lines span[data-mark='changed']::after {
+  content: '← 바꾼 곳';
+  margin-left: 0.6rem;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+@keyframes ds-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---- 설명 ---- */
+.ds .viz-step {
+  min-height: 8.6em;
+}
+
+.ds .viz-chip[data-tone='error'] {
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  color: var(--critical);
+}
+
+@media (max-width: 38rem) {
+  .ds-shapes {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-height: 15.5rem;
+  }
+
+  .ds-shapes__arrow svg {
+    transform: rotate(90deg);
+  }
+
+  .ds .viz-step {
+    min-height: 13em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-token,
+  .ds-token circle,
+  .ds-rail--on,
+  .ds-stop circle,
+  .ds-box rect,
+  .ds-cell rect {
+    transition: none;
+  }
+
+  .ds-card {
+    animation: none;
+  }
+}

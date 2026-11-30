@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { categoryOf, categoryUrl } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
 import { getPosts, type Post } from '../../lib/posts';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -53,13 +54,13 @@ const { title, description, date, category, visuals } = post.data;
     (older || newer) && (
       <nav class="post-nav" aria-label="다른 글">
         {older && (
-          <a class="prev" href={`/posts/${older.id}/`}>
+          <a class="prev" href={withBase(`/posts/${older.id}/`)}>
             <small>← 이전 글</small>
             {older.data.title}
           </a>
         )}
         {newer && (
-          <a class="next" href={`/posts/${newer.id}/`}>
+          <a class="next" href={withBase(`/posts/${newer.id}/`)}>
             <small>다음 글 →</small>
             {newer.data.title}
           </a>

@@ -13,6 +13,11 @@
   text-align: right;
 }
 
+/* 이름이 긴 조작부가 칸을 넘치지 않게 슬라이더의 최소 폭을 줄인다 */
+.cp-toolbar .viz-range {
+  min-width: 5rem;
+}
+
 /* 체크박스 둘은 한 줄을 통째로 쓴다 */
 .cp-checks {
   grid-column: 1 / -1;
@@ -41,7 +46,7 @@
 /* ---- 무대: 위에 스레드를 기다리는 줄, 왼쪽에 스레드, 오른쪽에 커넥션 풀 ---- */
 .cp-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 1rem 1.5rem;
   padding: 1.1rem 1.25rem 1.2rem;
 }
@@ -138,7 +143,7 @@
 /* ---- 요청 스레드 ---- */
 .cp-thread {
   display: grid;
-  grid-template-columns: 3.7em minmax(2.5rem, 1fr) 10.2em;
+  grid-template-columns: 3.7em minmax(2.5rem, 1fr) 8.6em;
   align-items: center;
   gap: 0.55rem;
   border-radius: 5px;
@@ -185,8 +190,12 @@
 
 /* 기다리는 막대는 빗금. 오른쪽 끝에 닿으면 시간 초과다 */
 .cp-thread[data-state='wait'] .cp-thread__fill,
-.cp-legend__wait {
+.cp-legend i.cp-legend__wait {
   background: repeating-linear-gradient(135deg, var(--neutral-fill) 0 3px, transparent 3px 6px);
+}
+
+.cp-legend i.cp-legend__wait {
+  box-shadow: inset 0 0 0 1px var(--neutral-fill);
 }
 
 .cp-thread__label {

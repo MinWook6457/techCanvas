@@ -1,0 +1,161 @@
+---
+title: '@Transactional은 누가 실행하는가'
+description: 애너테이션을 붙였는데 롤백이 안 되거나 트랜잭션이 아예 걸리지 않을 때가 있습니다. 애너테이션은 표시이고 일은 프록시가 하기 때문입니다. 호출이 프록시를 지나는 길과 건너뛰는 길을 한 단계씩 따라가 봅니다.
+date: 2026-11-30T14:00:00+09:00
+category: spring
+visuals: [애니메이션, 인터랙티브]
+thumb: proxy
+---
+
+import Figure from '@/components/Figure.astro';
+import TransactionalProxy from '@/components/viz/spring/TransactionalProxy';
+
+`@Transactional`을 붙였는데 예외가 나도 데이터가 남아 있습니다. 옆 메서드에서는 잘 되던 롤백입니다. 두 메서드를 나란히 놓고 봐도 다른 점이 보이지 않습니다. 다른 점이 메서드 바깥에 있어서 그렇습니다.
+
+애너테이션은 메서드에 붙여 둔 표시입니다. 표시를 읽고 트랜잭션을 열고 닫는 일은 **프록시**가 합니다. Spring은 `OrderService` 빈을 만들 때 그 앞에 대리 객체를 하나 세우고 컨트롤러에는 진짜 객체 대신 이 대리 객체를 주입합니다. 호출은 프록시를 먼저 지나고 프록시가 메서드 앞뒤에서 트랜잭션을 처리합니다.
+
+그러니 트랜잭션이 이상하게 굴 때 확인할 것은 둘입니다. 이 호출이 프록시를 지났는가. 지났다면 프록시가 보기에 메서드는 어떻게 끝났는가.
+
+<Figure caption="위에서 아래로 시간이 흐릅니다. 주황색으로 칠한 구간이 트랜잭션이 열려 있는 동안입니다. 트랜잭션 매니저와 커넥션 풀은 그림에서 뺐습니다. 트랜잭션이 없을 때의 SQL은 JDBC 기본값인 자동 커밋으로 그렸습니다.">
+  <TransactionalProxy client:visible />
+</Figure>
+
+## 그림에서 해 볼 것
+
+위쪽 버튼 두 묶음으로 호출이 들어오는 길과 `place()`가 끝나는 방식을 고릅니다. 조합은 여덟 가지입니다.
+
+- 호출을 "같은 클래스 안에서 호출"로 바꾸면 3단계의 `this.place()`가 프록시 줄에 닿지 않고 진짜 객체 안에서 돌아옵니다. 주황색 구간은 끝까지 생기지 않습니다.
+- 그 상태에서 결과를 "런타임 예외"로 바꿔 보세요. 예외가 컨트롤러까지 올라가는데 아래 칸의 "DB에 확정된 변경"에는 주문 INSERT가 남습니다.
+- "밖에서 호출"로 돌아가 "런타임 예외"와 "체크 예외"를 번갈아 누르면 6단계 화살표 하나만 `ROLLBACK`과 `COMMIT`으로 갈립니다.
+- "체크 예외 + rollbackFor"는 밖에서 호출할 때만 결과를 바꿉니다.
+
+여덟 가지를 끝까지 돌린 결과입니다.
+
+| 호출 | `place()`의 결과 | 프록시가 한 일 | DB에 남는 것 |
+| --- | --- | --- | --- |
+| 밖에서 | 정상 종료 | 커밋 | 주문 INSERT, 재고 UPDATE |
+| 밖에서 | 런타임 예외 | 롤백 | 없음 |
+| 밖에서 | 체크 예외 | 커밋 | 주문 INSERT |
+| 밖에서 | 체크 예외 + `rollbackFor` | 롤백 | 없음 |
+| 같은 클래스 안에서 | 정상 종료 | 없음 | 주문 INSERT, 재고 UPDATE |
+| 같은 클래스 안에서 | 예외 (세 가지 모두) | 없음 | 주문 INSERT |
+
+예외가 났는데 데이터가 남는 줄은 셋째와 마지막입니다. 겉으로 보이는 증상은 같아도 원인이 달라서 고치는 법도 다릅니다.
+
+## 프록시가 메서드를 감싸는 방식
+
+공식 문서의 설명은 한 문장입니다. AOP 프록시가 `TransactionInterceptor`와 `TransactionManager`를 써서 메서드 호출 둘레에서 트랜잭션을 몬다. 프록시가 `place()` 호출을 받았을 때 하는 일을 뼈대만 남기면 아래와 같습니다.
+
+```java
+// TransactionInterceptor가 하는 일을 줄여 쓴 것. 실제 코드는 이보다 길다
+TransactionStatus tx = transactionManager.getTransaction(attribute);  // 새로 연다. 이미 열려 있으면 참여한다
+Object result;
+try {
+    result = target.place(order);                // 우리가 쓴 메서드
+} catch (Throwable ex) {
+    if (attribute.rollbackOn(ex)) {
+        transactionManager.rollback(tx);
+    } else {
+        transactionManager.commit(tx);           // 롤백 대상이 아닌 예외면 커밋
+    }
+    throw ex;                                    // 어느 쪽이든 예외는 다시 던진다
+}
+transactionManager.commit(tx);
+return result;
+```
+
+[필터](/posts/filter-vs-interceptor/)가 `chain.doFilter()` 윗줄과 아랫줄로 요청을 감싸던 것과 같은 구조입니다. 가운데 한 줄이 우리 메서드이고 트랜잭션에 관한 판단은 전부 그 바깥에서 일어납니다. 프록시가 아는 것은 메서드가 값을 돌려주며 끝났는지 예외를 던지며 끝났는지뿐입니다.
+
+열린 트랜잭션은 커넥션과 함께 지금 실행 중인 스레드에 묶입니다. 리포지토리가 커넥션을 인자로 넘겨받지 않아도 같은 트랜잭션으로 SQL을 보낼 수 있는 까닭입니다. Tomcat에서는 [요청 하나를 스레드 하나가 끝까지 맡으므로](/posts/tomcat-thread-pool/) 컨트롤러에서 리포지토리까지 이어지는 호출이 한 트랜잭션에 담깁니다. 메서드 안에서 새로 띄운 스레드로는 트랜잭션이 넘어가지 않습니다.
+
+## 프록시를 만드는 두 가지 방법
+
+| | JDK 동적 프록시 | CGLIB 프록시 |
+| --- | --- | --- |
+| 만드는 방법 | 대상이 구현한 인터페이스를 똑같이 구현한다 | 대상 클래스를 상속한 하위 클래스를 실행 중에 만든다 |
+| 필요한 것 | 인터페이스가 하나 이상 | 클래스가 `final`이 아닐 것 |
+| `public` 메서드 | 인터페이스에 선언된 것만 적용 | 적용 |
+| `protected`, 접근 제어자 없는 메서드 | 적용 안 됨 | 6.0부터 적용. 5.3까지는 무시 |
+| `private` 메서드 | 적용 안 됨 | 적용 안 됨 |
+| `final` 메서드 | 인터페이스에 선언된 것이면 적용 | 적용 안 됨 |
+
+Spring Framework만 쓰면 대상에 인터페이스가 있을 때 JDK 동적 프록시를, 없을 때 CGLIB을 고릅니다. Spring Boot는 기본값이 다릅니다. 인터페이스가 있든 없든 CGLIB을 쓰고 `spring.aop.proxy-target-class=false`를 주어야 JDK 동적 프록시로 돌아갑니다. 주입받은 빈의 클래스 이름을 찍어 보면 어느 쪽인지 드러납니다. CGLIB이면 `OrderService$$SpringCGLIB$$0`처럼 나옵니다. 프록시가 빈 생성의 어느 단계에서 진짜 객체 자리를 차지하는지는 [빈 생명주기 글](/posts/spring-bean-lifecycle/)에서 다룹니다.
+
+표의 아래 세 줄은 CGLIB이 상속으로 동작한다는 사실 하나에서 나옵니다. 프록시는 `OrderService`의 하위 클래스입니다. 메서드를 재정의해서 그 안에 트랜잭션 코드를 넣습니다. `private` 메서드는 재정의할 수 없으니 넣을 자리가 없습니다. `private` 메서드를 부를 수 있는 곳도 같은 클래스 안뿐이라 어차피 프록시를 지나지 못합니다.
+
+`final` 메서드는 증상이 더 고약합니다. 재정의되지 않은 메서드는 진짜 객체로 넘어가지 않고 프록시 객체 위에서 그대로 실행됩니다. 프록시 객체는 보통 생성자를 거치지 않고 만들어지므로 주입받았어야 할 필드가 비어 있습니다. Spring은 프록시를 만들다가 이런 메서드를 발견하면 호출이 대상 객체로 전달되지 않고 `NullPointerException`이 날 수 있다는 로그를 남깁니다.
+
+## 같은 클래스 안에서 부르면
+
+그림의 두 번째 길을 코드로 옮기면 이렇습니다.
+
+```java
+@Service
+public class OrderService {
+
+    public void checkout(Cart cart) {
+        Order order = cart.toOrder();
+        place(order);                     // this.place(order)와 같다. 프록시를 지나지 않는다
+    }
+
+    @Transactional
+    public void place(Order order) {
+        orderRepository.insert(order);    // INSERT
+        stockRepository.decrease(order);  // UPDATE. 재고가 모자라면 예외
+    }
+}
+```
+
+`checkout()` 안의 `place(order)`는 `this.place(order)`이고 이때 `this`는 프록시가 감싸고 있는 진짜 객체입니다. 공식 문서는 프록시 방식에서 프록시를 거쳐 들어온 외부 호출만 가로챈다고 적어 둡니다. 대상 객체가 자기 메서드를 부르는 호출은 `@Transactional`이 붙어 있어도 실제 트랜잭션으로 이어지지 않습니다. 오류도 경고도 없습니다. 트랜잭션이 없는 커넥션은 기본 설정에서 자동 커밋 상태라서 SQL이 한 문장씩 따로 확정됩니다.
+
+고치는 방법은 문서가 권하는 순서대로 넷입니다.
+
+1. 자기 호출이 생기지 않게 구조를 바꿉니다. `@Transactional`을 진입점인 `checkout()`으로 올리거나 `place()`를 다른 빈으로 옮깁니다. 문서가 가장 낫다고 꼽는 방법입니다.
+2. 자기 자신을 주입받아 `self.place(order)`로 부릅니다. 주입되는 것이 프록시라서 동작하지만 문서는 마지막 수단으로만 쓰라고 합니다.
+3. `AopContext.currentProxy()`로 프록시를 꺼내 부릅니다. 프록시를 노출하는 설정이 따로 필요하고 문서가 강하게 말립니다.
+4. 프록시를 버리고 AspectJ 위빙을 씁니다. 클래스의 바이트코드를 직접 고치므로 자기 호출에도 `private` 메서드에도 적용됩니다.
+
+메서드의 일부만 트랜잭션으로 묶으려던 것이라면 `TransactionTemplate`으로 그 부분을 직접 감싸는 편이 간단합니다. `@PostConstruct` 메서드에서도 트랜잭션을 기대하면 안 됩니다. 그 시점에는 프록시가 아직 다 만들어지지 않았습니다.
+
+## 롤백하는 예외와 커밋하는 예외
+
+프록시까지 올라온 예외가 모두 롤백으로 이어지지는 않습니다. 기본 규칙은 `RuntimeException`과 `Error`면 롤백, 체크 예외면 커밋입니다. 체크 예외를 호출한 쪽이 처리할 업무상의 결과로 보는 EJB의 관례를 물려받았습니다. 그래서 `Exception`을 직접 상속해 만든 업무 예외나 `IOException`은 던져도 데이터가 남습니다.
+
+메서드마다 `@Transactional(rollbackFor = Exception.class)`를 적으면 체크 예외에서도 롤백합니다. 6.2부터는 `@EnableTransactionManagement(rollbackOn = ALL_EXCEPTIONS)`로 기본값 자체를 바꿀 수 있습니다. 공식 문서는 EJB식 동작에 기대는 코드가 없다면 이쪽으로 바꿔 두기를 권합니다.
+
+규칙이 무엇이든 전제가 하나 있습니다. **예외가 프록시까지 올라와야 합니다.** 메서드 안에서 잡아 버린 예외는 프록시에게 없던 일이고 프록시는 커밋합니다. 잡은 뒤에도 롤백시키려면 예외를 다시 던져야 합니다.
+
+## 트랜잭션 안에서 다른 빈을 부를 때
+
+잡은 예외가 반대로 작용하는 경우도 있습니다. `place()`가 다른 빈의 `pay()`를 `try`와 `catch`로 감싸 부르고 `pay()`에도 `@Transactional`이 붙어 있을 때입니다. 다른 빈을 부르는 호출은 그 빈의 프록시를 지나므로 이번에는 프록시가 둘입니다.
+
+<Figure caption="place()가 주문을 저장한 뒤 다른 빈의 pay()를 try-catch로 감싸 부릅니다. pay()가 던지는 예외는 RuntimeException을 상속한 PaymentFailedException으로 가정했습니다. 전파 속성을 바꿔 가며 커넥션 두 줄에 생기는 띠를 비교해 보세요.">
+  <TransactionalProxy board="propagation" client:visible />
+</Figure>
+
+전파 속성의 기본값은 `REQUIRED`입니다. 열린 트랜잭션이 없으면 새로 열고 있으면 거기에 참여합니다. 점선 테두리로 그린 `pay()`의 범위는 논리적인 구분이고 실제 트랜잭션은 바깥과 같은 하나입니다. `pay()`가 런타임 예외를 던지면 안쪽 프록시는 롤백하려 하지만 자기가 연 트랜잭션이 아니어서 rollback-only 표시만 남깁니다. `place()`가 그 예외를 잡고 정상으로 끝나면 바깥 프록시는 커밋을 요청합니다. 표시를 발견한 트랜잭션 매니저는 롤백한 뒤 `UnexpectedRollbackException`을 던집니다. 커밋을 요청한 쪽이 커밋됐다고 믿고 넘어가지 않게 하려는 장치라고 문서는 설명합니다.
+
+`REQUIRES_NEW`로 바꾸면 안쪽 프록시가 바깥 트랜잭션을 멈춰 두고 독립된 트랜잭션을 엽니다. 결제 기록만 롤백되고 주문은 커밋됩니다. 치르는 값은 커넥션입니다. 바깥 커넥션을 쥔 채로 하나를 더 가져오므로 요청 하나가 커넥션을 둘 씁니다. 여러 스레드가 바깥 트랜잭션을 연 채 두 번째 커넥션을 기다리면 [커넥션 풀이 바닥나](/posts/connection-pool-exhaustion/) 교착에 빠질 수 있습니다. 문서는 풀 크기가 동시에 도는 스레드 수보다 적어도 하나는 커야 한다고 적어 둡니다.
+
+`REQUIRES_NEW`여도 `place()`가 예외를 잡지 않으면 그 예외가 바깥 프록시를 지나면서 바깥 트랜잭션도 롤백됩니다. 그리고 `pay()`가 같은 클래스의 메서드여서 `this.pay()`로 불렸다면 전파 속성은 읽히지도 않습니다.
+
+## 직접 확인하는 방법
+
+짐작하지 말고 찍어 보면 됩니다.
+
+- 주입받은 빈을 `AopUtils.isAopProxy()`에 넣어 봅니다. `false`면 프록시가 만들어지지 않았습니다.
+- 의심스러운 메서드 안에서 `TransactionSynchronizationManager.isActualTransactionActive()`를 찍어 봅니다. `false`면 트랜잭션 없이 실행되고 있습니다.
+- 프록시와 트랜잭션 매니저의 로그를 켭니다.
+
+```properties
+logging.level.org.springframework.transaction.interceptor=TRACE
+logging.level.org.springframework.jdbc.datasource.DataSourceTransactionManager=DEBUG
+```
+
+JPA를 쓴다면 둘째 줄의 클래스가 `org.springframework.orm.jpa.JpaTransactionManager`입니다. 호출이 프록시를 지났다면 `Getting transaction for [...]`가 찍히고 이어서 트랜잭션 매니저가 `Creating new transaction`인지 `Participating in existing transaction`인지를 알려 줍니다. 끝날 때는 `Initiating transaction commit`이나 `Initiating transaction rollback`이 나옵니다. 앞에서 본 rollback-only 표시는 `Participating transaction failed - marking existing transaction as rollback-only`라는 줄로 남습니다.
+
+## 맺으며
+
+`@Transactional`이 기대와 다르게 움직일 때 볼 곳은 메서드의 안쪽보다 경계입니다. 호출이 프록시를 지나 들어왔는지를 먼저 보고 그다음에 프록시가 메서드의 끝을 어떻게 보았는지를 확인합니다.
+
+트랜잭션이 열려 있는 동안 다른 트랜잭션에게 무엇이 보이는지는 [격리 수준과 MVCC](/posts/transaction-isolation-mvcc/)에서 이어집니다. 프록시가 다시 던진 예외가 컨트롤러를 지나 어디서 응답으로 바뀌는지는 [DispatcherServlet 내부](/posts/dispatcher-servlet-internals/)에 있습니다.

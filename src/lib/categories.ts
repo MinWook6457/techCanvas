@@ -1,3 +1,5 @@
+import { withBase } from './url';
+
 /**
  * 글의 카테고리. 여기 적힌 순서대로 홈의 카테고리 탭에 나온다.
  * 글 머리말의 `category` 에는 id 를 쓴다 (예: category: ai).
@@ -21,4 +23,4 @@ export function categoryOf(id: CategoryId) {
   return CATEGORIES.find((c) => c.id === id)!;
 }
 
-export const categoryUrl = (id: CategoryId) => `/category/${id}/`;
+export const categoryUrl = (id: CategoryId) => withBase(`/category/${id}/`);

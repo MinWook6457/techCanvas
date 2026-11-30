@@ -587,7 +587,7 @@ export function proxySteps(path: CallPath, outcome: Outcome): Step[] {
       label: throwLabel,
       chip: '프록시',
       title: '되돌릴 것이 없습니다',
-      body: '예외는 컨트롤러로 전달되고 이미 확정된 INSERT는 DB에 남습니다. 예외가 런타임이든 체크든, rollbackFor가 있든 없든 결과가 같습니다.',
+      body: '예외는 컨트롤러로 전달되고 이미 확정된 INSERT는 DB에 남습니다. 예외의 종류를 바꿔도 rollbackFor를 붙여도 결과는 같습니다.',
     },
   );
   return steps;

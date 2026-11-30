@@ -3,6 +3,7 @@ import PostThumb from './PostThumb.astro';
 import { categoryOf } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
 import type { Post } from '../../lib/posts';
+import { withBase } from '../../lib/url';
 
 interface Props {
   post: Post;
@@ -11,7 +12,7 @@ const { post } = Astro.props;
 const { title, description, date, category, visuals, thumb } = post.data;
 ---
 
-<a class="post-card" href={`/posts/${post.id}/`}>
+<a class="post-card" href={withBase(`/posts/${post.id}/`)}>
   <div class="post-card__thumb">
     <PostThumb kind={thumb} />
   </div>

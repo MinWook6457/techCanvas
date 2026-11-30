@@ -1,0 +1,361 @@
+.bl-svg {
+  min-width: 680px;
+}
+
+.bl-svg text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink);
+}
+
+.bl-svg .bl-head {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bl-svg .bl-sub {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+/* ---- 조작부 ---- */
+.bl .viz-seg {
+  flex-wrap: wrap;
+}
+
+.bl-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.bl-flag input {
+  accent-color: var(--s2);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+.bl-flag code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.bl-setup {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+/* ---- 목록과 저장소의 칸 ---- */
+.bl-slot rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 220ms ease,
+    fill 220ms ease;
+}
+
+.bl-svg .bl-slot text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.bl-svg .bl-slot .bl-slot__no {
+  fill: var(--ink-3);
+}
+
+.bl-slot--pick {
+  cursor: pointer;
+  outline: none;
+}
+
+.bl-slot--pick:hover rect,
+.bl-slot--pick:focus-visible rect {
+  stroke: var(--ink-2);
+}
+
+/* 스캔 전: 컨테이너는 아직 이 클래스들을 모른다 */
+.bl-slot[data-state='off'] {
+  opacity: 0.4;
+}
+
+.bl-slot[data-state='off'] rect,
+.bl-slot[data-state='empty'] rect {
+  stroke-dasharray: 5 4;
+}
+
+/* 컨테이너가 지금 요청하고 있는 설계도 */
+.bl-slot[data-state='now'] rect {
+  stroke: var(--s2);
+  stroke-width: 2.5;
+}
+
+.bl-svg .bl-slot[data-state='now'] text {
+  fill: var(--ink);
+  font-weight: 650;
+}
+
+.bl-svg .bl-slot[data-state='done'] text,
+.bl-svg .bl-slot[data-state='stored'] text,
+.bl-svg .bl-slot[data-state='fresh'] text {
+  fill: var(--ink);
+}
+
+.bl-svg .bl-slot[data-state='done'] .bl-slot__mark {
+  fill: var(--s3);
+  font-weight: 700;
+}
+
+.bl-slot[data-state='failed'] rect {
+  stroke: var(--critical);
+}
+
+.bl-svg .bl-slot[data-state='failed'] .bl-slot__mark {
+  fill: var(--critical);
+  font-weight: 700;
+}
+
+.bl-slot[data-state='stored'] rect,
+.bl-slot[data-state='fresh'] rect {
+  stroke: var(--s3);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--s3) 10%, var(--surface));
+}
+
+.bl-slot[data-state='fresh'] rect {
+  stroke-width: 3;
+}
+
+/* ---- 빈 상자 ---- */
+.bl-bean {
+  transition: opacity 260ms ease;
+}
+
+.bl-bean__box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease,
+    fill 260ms ease;
+}
+
+.bl-svg .bl-bean__name {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+.bl-svg .bl-bean__state {
+  font-size: 11.5px;
+  fill: var(--ink-3);
+}
+
+.bl-bean[data-tone='class'] {
+  opacity: 0.4;
+}
+
+.bl-bean[data-tone='class'] .bl-bean__box,
+.bl-bean[data-tone='definition'] .bl-bean__box {
+  stroke-dasharray: 5 4;
+}
+
+.bl-bean[data-tone='waiting'] .bl-bean__box {
+  stroke: var(--s1);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--s1) 7%, var(--surface));
+}
+
+.bl-bean[data-tone='now'] .bl-bean__box {
+  stroke: var(--s2);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--s2) 9%, var(--surface));
+}
+
+.bl-bean[data-tone='ready'] .bl-bean__box {
+  stroke: var(--s3);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--s3) 10%, var(--surface));
+}
+
+.bl-bean[data-tone='failed'] .bl-bean__box {
+  stroke: var(--critical);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--critical) 8%, var(--surface));
+}
+
+.bl-svg .bl-bean:not([data-tone='class']):not([data-tone='definition']) .bl-bean__name {
+  fill: var(--ink);
+}
+
+.bl-svg .bl-bean:not([data-tone='class']):not([data-tone='definition']) .bl-bean__state {
+  fill: var(--ink-2);
+}
+
+.bl-svg .bl-bean[data-tone='failed'] .bl-bean__state {
+  fill: var(--critical);
+  font-weight: 650;
+}
+
+/* 상자 아래쪽의 세 칸: 생성, 주입, 초기화 */
+.bl-dot circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 220ms ease,
+    stroke 220ms ease;
+}
+
+.bl-svg .bl-dot text {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.bl-dot[data-state='done'] circle {
+  fill: var(--s3);
+  stroke: var(--s3);
+}
+
+.bl-dot[data-state='now'] circle {
+  fill: var(--s2);
+  stroke: var(--s2);
+}
+
+.bl-svg .bl-dot[data-state='done'] text {
+  fill: var(--ink-2);
+}
+
+.bl-svg .bl-dot[data-state='now'] text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+/* 프록시: 원래 객체를 한 겹 더 감싼 테두리 */
+.bl-proxy rect {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.bl-proxy[data-now] rect {
+  stroke: var(--s2);
+  stroke-width: 2.5;
+}
+
+.bl-svg .bl-proxy text {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--ink-2);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* ---- 의존 관계 화살표 ---- */
+.bl-links {
+  transition: opacity 260ms ease;
+}
+
+.bl-links[data-off] {
+  opacity: 0.3;
+}
+
+.bl-link {
+  color: var(--line-strong);
+}
+
+.bl-link__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease;
+}
+
+.bl-link__head {
+  fill: currentColor;
+  transition: fill 260ms ease;
+}
+
+.bl-svg .bl-link__label {
+  font-size: 11px;
+  fill: var(--ink-3);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.bl-link[data-state='asked'] {
+  color: var(--s1);
+}
+
+.bl-link[data-state='given'] {
+  color: var(--s3);
+}
+
+.bl-link[data-state='early'] {
+  color: var(--s2);
+}
+
+.bl-link[data-state='lazy'] {
+  color: var(--ink-3);
+}
+
+.bl-link[data-state='failed'] {
+  color: var(--critical);
+}
+
+.bl-link:not([data-state='idle']) .bl-link__line {
+  stroke-width: 2.5;
+}
+
+.bl-link[data-state='early'] .bl-link__line {
+  stroke-dasharray: 6 4;
+}
+
+.bl-link[data-state='lazy'] .bl-link__line {
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
+}
+
+.bl-svg .bl-link[data-state='early'] .bl-link__label,
+.bl-svg .bl-link[data-state='lazy'] .bl-link__label {
+  fill: var(--ink);
+  font-weight: 650;
+}
+
+.bl-svg .bl-link[data-state='failed'] .bl-link__label {
+  fill: var(--critical);
+  font-weight: 700;
+}
+
+/* ---- 아래 패널 ---- */
+.bl-step {
+  min-height: 9.4em;
+}
+
+.bl-chip[data-tone='bad'] {
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  color: var(--critical);
+}
+
+.bl-chip[data-tone='good'] {
+  background: color-mix(in srgb, var(--s3) 16%, transparent);
+  color: var(--ink);
+}

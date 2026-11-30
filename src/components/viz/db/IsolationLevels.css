@@ -1,0 +1,483 @@
+/* 격리 수준 그림. 파랑 = 트랜잭션 A, 주황 = 트랜잭션 B, 회색 = 처음부터 있던 값. */
+
+.iso [data-tx='A'] {
+  --tx: var(--s1);
+}
+
+.iso [data-tx='B'] {
+  --tx: var(--s2);
+}
+
+.iso-version[data-by='A'] {
+  --by: var(--s1);
+}
+
+.iso-version[data-by='B'] {
+  --by: var(--s2);
+}
+
+.iso-version[data-by='init'] {
+  --by: var(--neutral-fill);
+}
+
+/* ---- 조작부 ---- */
+.iso-toolbar {
+  gap: 0.55rem 1.1rem;
+}
+
+.iso-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.iso-pick > span {
+  min-width: 3.6em;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.iso-seg {
+  flex-wrap: wrap;
+}
+
+.iso-seg button {
+  padding: 0.28rem 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.iso-rule {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  line-height: 1.55;
+}
+
+.iso-rule b {
+  margin-right: 0.6em;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---- 그림 ---- */
+.iso-svg {
+  min-width: 700px;
+}
+
+.iso-svg text {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+
+.iso-band {
+  fill: var(--surface-2);
+  opacity: 0.6;
+}
+
+/* 지금 실행 중인 단계의 칸 */
+.iso-now {
+  fill: var(--ink);
+  opacity: 0.05;
+}
+
+.iso-svg .iso-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.iso-svg .iso-head[data-ahead] {
+  opacity: 0.45;
+}
+
+.iso-svg .iso-head[data-now] {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.iso-lane circle {
+  fill: var(--tx);
+}
+
+.iso-svg .iso-lane__name {
+  font-size: 12.5px;
+  font-weight: 720;
+  fill: var(--ink);
+}
+
+.iso-svg .iso-lane__role {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.iso-svg .iso-rowname text {
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+.iso-rowname line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.iso-rowname,
+.iso-version,
+.iso-card,
+.iso-read,
+.iso-snap,
+.iso-nosnap,
+.iso-link,
+.iso-wait {
+  animation: iso-appear 360ms ease both;
+}
+
+/* 카드에서 버전으로 가는 선 */
+.iso-link {
+  stroke: var(--tx);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.iso-link[data-now] {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+/* ---- 버전: 값이 적힌 알약과 오른쪽으로 뻗는 수명선 ---- */
+.iso-life {
+  transition: width 480ms cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+/* 커밋 전: 속이 빈 점선 */
+.iso-life--pending {
+  fill: none;
+  stroke: var(--by);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+/* 커밋된 최신 버전: 굵은 띠 */
+.iso-life--current {
+  fill: var(--by);
+}
+
+/* 옛 버전: 가는 선. 오래된 사진이 아직 보고 있을 수 있어서 지우지 않는다 */
+.iso-life--old {
+  fill: var(--ink-3);
+}
+
+.iso-tick {
+  fill: var(--by);
+}
+
+.iso-cross {
+  fill: none;
+  stroke: var(--critical);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.iso-pill {
+  fill: var(--by);
+  stroke: var(--by);
+  stroke-width: 1.5;
+  transition: fill 240ms ease;
+}
+
+.iso-svg .iso-pill__value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.iso-version[data-state='pending'] .iso-pill,
+.iso-version[data-state='aborted'] .iso-pill {
+  fill: var(--surface);
+  stroke-dasharray: 4 3;
+}
+
+.iso-version[data-state='old'] .iso-pill {
+  fill: var(--surface);
+}
+
+.iso-svg .iso-version[data-state='pending'] .iso-pill__value,
+.iso-svg .iso-version[data-state='old'] .iso-pill__value {
+  fill: var(--ink);
+}
+
+.iso-svg .iso-version[data-state='aborted'] .iso-pill__value {
+  fill: var(--ink-3);
+}
+
+.iso-version[data-state='aborted'] .iso-pill,
+.iso-version[data-state='aborted'] .iso-life--pending {
+  opacity: 0.55;
+}
+
+.iso-strike {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+/* ---- 읽은 자리 ---- */
+.iso-read {
+  opacity: 0.75;
+}
+
+.iso-read[data-now] {
+  opacity: 1;
+}
+
+.iso-read circle,
+.iso-read rect {
+  fill: var(--tx);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* 커밋되지 않은 값을 읽었다: 빨간 테두리와 느낌표 */
+.iso-read[data-dirty] circle {
+  stroke: var(--critical);
+  stroke-width: 2.5;
+}
+
+.iso-svg .iso-read text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  fill: #fff;
+}
+
+/* ---- 문장 카드 ---- */
+.iso-card rect {
+  fill: var(--surface);
+  stroke: var(--tx);
+  stroke-width: 1.5;
+  transition:
+    fill 240ms ease,
+    stroke-width 240ms ease;
+}
+
+.iso-card[data-now] rect {
+  fill: color-mix(in srgb, var(--tx) 10%, var(--surface));
+  stroke-width: 3;
+}
+
+.iso-svg .iso-card__label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.iso-svg .iso-card__result {
+  fill: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.iso-card[data-outcome='wait'] rect {
+  stroke-dasharray: 5 4;
+}
+
+.iso-card[data-outcome='error'] rect {
+  stroke: var(--critical);
+}
+
+.iso-svg .iso-card[data-outcome='error'] .iso-card__result {
+  fill: var(--critical);
+  font-weight: 700;
+}
+
+/* 잠금을 기다린 구간 */
+.iso-wait {
+  stroke: var(--tx);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+/* ---- 사진과 잠금 표시 ---- */
+.iso-cam rect,
+.iso-lock rect {
+  fill: var(--tx, var(--ink-2));
+}
+
+.iso-cam circle {
+  fill: var(--surface);
+}
+
+.iso-lock path {
+  fill: none;
+  stroke: var(--tx, var(--ink-2));
+  stroke-width: 1.8;
+}
+
+/* 앞에서 찍은 사진을 다시 본다 */
+.iso-snap > path {
+  fill: none;
+  stroke: var(--tx);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.iso-svg .iso-nosnap {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+/* ---- 범례 ---- */
+.iso-svg .iso-legend text {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.iso-legend__pending {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.iso-legend__current {
+  fill: var(--ink-2);
+}
+
+.iso-legend__old {
+  fill: var(--ink-3);
+}
+
+.iso-legend__read {
+  fill: var(--ink-2);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* ---- 설명 패널 ---- */
+.iso-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.iso-step {
+  min-height: 11.5em;
+}
+
+.iso-chip[data-tx] {
+  background: color-mix(in srgb, var(--tx) 16%, var(--surface));
+  color: var(--ink);
+}
+
+.iso .viz-step__title[data-verdict='ok'] span {
+  color: var(--good);
+}
+
+.iso .viz-step__title[data-verdict='bad'] span {
+  color: var(--critical);
+}
+
+.iso-sql {
+  display: block;
+  margin-top: 0.55rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.iso-sql[data-error] {
+  border-color: color-mix(in srgb, var(--critical) 45%, var(--line));
+  color: var(--critical);
+}
+
+/* 네 수준의 결과를 한 줄로 */
+.iso-result {
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.iso-result p {
+  margin: 0 0 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.iso-result dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.iso-result dl div {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.iso-result dl div[data-on] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.iso-result dt {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.iso-result dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.iso-result div[data-ok='true'] dd span {
+  color: var(--good);
+}
+
+.iso-result div[data-ok='false'] dd span {
+  color: var(--critical);
+}
+
+@media (max-width: 36rem) {
+  .iso-result dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes iso-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-rowname,
+  .iso-version,
+  .iso-card,
+  .iso-read,
+  .iso-snap,
+  .iso-nosnap,
+  .iso-link,
+  .iso-wait {
+    animation: none;
+  }
+
+  .iso-life {
+    transition: none;
+  }
+}

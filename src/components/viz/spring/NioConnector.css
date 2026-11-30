@@ -1,0 +1,265 @@
+/* ---- 조작부 ---- */
+.nc-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+
+.nc-toolbar .viz-range {
+  min-width: 4.5rem;
+}
+
+.nc-modes,
+.nc-legend {
+  grid-column: 1 / -1;
+}
+
+.nc-modes {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+
+.nc-toolbar .viz-field {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nc-toolbar .viz-field output {
+  min-width: 5.2em;
+  text-align: right;
+}
+
+/* 연결은 동그라미, 스레드는 네모 테두리 */
+.nc-legend i {
+  border-radius: 50%;
+}
+
+.nc-legend i.nc-key-thread {
+  border-radius: 3px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+/* ---- 무대 ---- */
+.nc-svg {
+  min-width: 640px;
+}
+
+.nc-svg text {
+  font-family: var(--font-sans);
+}
+
+.nc-svg .nc-name {
+  font-size: 13px;
+  font-weight: 720;
+  fill: var(--ink);
+}
+
+.nc-svg .nc-detail {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+
+.nc-svg .nc-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.nc-svg .nc-big {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* Acceptor 와 Poller: 스레드 하나씩 */
+.nc-thread-box rect {
+  fill: color-mix(in srgb, var(--surface) 72%, transparent);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.nc-arrow {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 옛 방식: 연결마다 붙어 있는 스레드 */
+.nc-own {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.nc-own[data-on] {
+  fill: color-mix(in srgb, var(--s1) 18%, var(--surface));
+  stroke: var(--s1);
+  stroke-width: 1.6;
+}
+
+/* NIO: 작업 스레드 칸 */
+.nc-slot__box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.nc-slot[data-on] .nc-slot__box {
+  stroke: var(--s1);
+}
+
+.nc-slot__fill {
+  fill: color-mix(in srgb, var(--s1) 24%, transparent);
+}
+
+.nc-svg .nc-slot__name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.nc-svg .nc-slot[data-on] .nc-slot__name {
+  fill: var(--ink);
+}
+
+/* 연결 */
+.nc-dot[data-phase='idle'] {
+  fill: var(--ink-3);
+}
+
+.nc-dot[data-phase='ready'] {
+  fill: var(--s2);
+}
+
+.nc-dot[data-phase='busy'] {
+  fill: var(--s1);
+}
+
+/* 작업 스레드로 옮겨 간 연결이 비운 자리 */
+.nc-home {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nc-dot {
+    transition: transform 200ms cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+
+  .nc-home {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nc-ping 520ms ease-out;
+  }
+}
+
+@keyframes nc-ping {
+  from {
+    transform: scale(2.8);
+    stroke: var(--s2);
+    stroke-width: 1;
+  }
+  to {
+    transform: scale(1);
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+  }
+}
+
+/* ---- 아래 패널 ---- */
+.nc-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.nc-compare__label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.nc-compare__row {
+  display: grid;
+  grid-template-columns: 7.6em minmax(0, 1fr) 3.4em;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.nc-compare__row + .nc-compare__row {
+  margin-top: 0.3rem;
+}
+
+/* 지금 화면에 보이는 방식 */
+.nc-compare__row[data-current] > span:first-child {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nc-compare__row b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-compare__track {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+/* 막대 전체가 붙잡아 둔 스레드, 그 안의 파란 부분이 일하는 스레드 */
+.nc-compare__bar {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  overflow: hidden;
+  border-radius: 0 4px 4px 0;
+  background: var(--neutral-fill);
+  transition: width 200ms ease;
+}
+
+.nc-compare__bar span {
+  display: block;
+  height: 100%;
+  background: var(--s1);
+}
+
+.nc-compare__note {
+  margin: 0.45rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.nc-verdict {
+  min-height: 7.6em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+}
+
+.nc-verdict[data-tone='good'] {
+  border-left-color: var(--good);
+}
+
+.nc-verdict[data-tone='warn'] {
+  border-left-color: var(--ink-2);
+}
+
+.nc-verdict[data-tone='bad'] {
+  border-left-color: var(--critical);
+}
+
+.nc-real {
+  margin: 0.35rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}

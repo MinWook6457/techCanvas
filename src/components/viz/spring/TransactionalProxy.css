@@ -1,0 +1,402 @@
+/* 좁은 화면에서는 가로로 밀어 본다 */
+.tx-svg {
+  min-width: 640px;
+}
+
+/* 단계가 많아 세로로 긴 그림은 넓은 화면에서 더 커지지 않게 한다 */
+.tx-svg--tall {
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.tx-svg text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+/* 선택 버튼이 네 개까지 있어서 좁은 화면에서는 줄을 바꾼다 */
+.tx .viz-field,
+.tx .viz-seg {
+  flex-wrap: wrap;
+}
+
+.tx .viz-field > span {
+  white-space: nowrap;
+}
+
+/* ---- 묶음과 세로줄 ---- */
+.tx-group rect {
+  fill: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  stroke: var(--line);
+}
+
+.tx-svg .tx-group text {
+  font-size: 11.5px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+.tx-lane {
+  transition: opacity 300ms ease;
+}
+
+/* 이번 경우에는 쓰이지 않는 줄 */
+.tx-lane[data-idle] {
+  opacity: 0.38;
+}
+
+.tx-lane line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.tx-lane rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: stroke-width 220ms ease;
+}
+
+/* 프록시는 파랑으로 구별한다 */
+.tx-lane[data-kind='proxy'] rect {
+  fill: color-mix(in srgb, var(--s1) 10%, var(--surface));
+  stroke: var(--s1);
+}
+
+.tx-lane[data-kind='proxy'] line {
+  stroke: color-mix(in srgb, var(--s1) 55%, var(--line-strong));
+}
+
+.tx-lane[data-active] rect {
+  stroke-width: 3;
+}
+
+.tx-svg .tx-lane__label {
+  font-size: 13.5px;
+  font-weight: 720;
+}
+
+.tx-svg .tx-lane__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+/* 지금 단계의 줄 */
+.tx-row {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+  transition: transform 380ms ease;
+}
+
+/* ---- 트랜잭션이 열려 있는 구간 ---- */
+.tx-frame[data-tone='a'],
+.tx-band[data-tone='a'] {
+  --tone: var(--s2);
+}
+
+.tx-frame[data-tone='b'],
+.tx-band[data-tone='b'] {
+  --tone: var(--s3);
+}
+
+.tx-frame rect {
+  fill: color-mix(in srgb, var(--tone) 13%, transparent);
+  stroke: color-mix(in srgb, var(--tone) 62%, transparent);
+  stroke-width: 1.5;
+  transition: height 380ms ease;
+  animation: tx-appear 320ms ease both;
+}
+
+/* 이미 열린 트랜잭션에 참여한 메서드의 범위: 칠하지 않고 점선만 */
+.tx-frame[data-kind='joined'] rect {
+  fill: none;
+  stroke: var(--tone);
+  stroke-dasharray: 5 4;
+}
+
+.tx-band__body {
+  fill: var(--tone);
+  stroke: var(--tone);
+  stroke-width: 1.5;
+  transition:
+    height 380ms ease,
+    fill 300ms ease;
+}
+
+/* 롤백된 트랜잭션은 속을 비운다 */
+.tx-band[data-outcome='rolledBack'] .tx-band__body {
+  fill: var(--surface);
+  stroke-dasharray: 3 3;
+}
+
+.tx-band__pause {
+  fill: var(--surface);
+  opacity: 0.66;
+}
+
+.tx-band__doomed {
+  fill: none;
+  stroke: var(--critical);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.tx-svg .tx-band__note,
+.tx-svg .tx-outcome,
+.tx-svg .tx-arrow text,
+.tx-svg .tx-skip text,
+.tx-svg .tx-write text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.tx-svg .tx-band__note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.tx-svg .tx-band__note[data-tone='bad'] {
+  fill: var(--critical);
+}
+
+.tx-svg .tx-outcome {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* 좋음·나쁨은 색과 기호를 함께 쓴다 */
+.tx-glyph[data-tone='good'] {
+  color: var(--good);
+  fill: var(--good);
+}
+
+.tx-glyph[data-tone='bad'] {
+  color: var(--critical);
+  fill: var(--critical);
+}
+
+/* ---- 화살표 ---- */
+.tx-arrow__line {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tx-arrow__head {
+  fill: var(--ink-3);
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tx-arrow__head[data-open] {
+  fill: none;
+}
+
+.tx-arrow[data-kind='return'] .tx-arrow__line,
+.tx-arrow[data-kind='throw'] .tx-arrow__line {
+  stroke-dasharray: 6 4;
+}
+
+.tx-arrow[data-kind='throw'] .tx-arrow__line,
+.tx-arrow[data-kind='throw'] .tx-arrow__head {
+  stroke: color-mix(in srgb, var(--critical) 62%, var(--surface));
+}
+
+.tx-svg .tx-arrow text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.tx-svg .tx-arrow[data-kind='throw'] text {
+  fill: var(--critical);
+}
+
+/* 줄 간격이 좁은 그림에서는 글자를 한 단계 줄인다 */
+.tx-svg--tall .tx-arrow text {
+  font-size: 11px;
+}
+
+.tx-arrow[data-now] {
+  animation: tx-appear 360ms ease both;
+}
+
+.tx-arrow[data-now] .tx-arrow__line {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+.tx-arrow[data-now] .tx-arrow__head {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.tx-arrow[data-now] .tx-arrow__head[data-open] {
+  fill: none;
+}
+
+.tx-arrow[data-now][data-kind='throw'] .tx-arrow__line,
+.tx-arrow[data-now][data-kind='throw'] .tx-arrow__head {
+  stroke: var(--critical);
+}
+
+.tx-svg .tx-arrow[data-now] text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.tx-svg .tx-arrow[data-now][data-kind='throw'] text {
+  fill: var(--critical);
+}
+
+/* 화살표를 따라 한 번 지나가는 점 */
+.tx-pulse {
+  fill: var(--s1);
+  stroke: var(--surface);
+  stroke-width: 2;
+  opacity: 0;
+  animation: tx-travel 720ms cubic-bezier(0.4, 0.1, 0.2, 1) both;
+}
+
+.tx-pulse[data-kind='throw'] {
+  fill: var(--critical);
+}
+
+/* ---- 프록시를 지나친 자리, SQL 이 실행된 자리 ---- */
+.tx-skip {
+  animation: tx-appear 360ms ease both;
+}
+
+.tx-skip circle {
+  fill: var(--surface);
+  stroke: var(--critical);
+  stroke-width: 2;
+}
+
+.tx-skip path,
+.tx-write path {
+  fill: none;
+  stroke: var(--critical);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.tx-svg .tx-skip text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--critical);
+}
+
+.tx-write circle {
+  stroke-width: 1.8;
+  transition:
+    fill 300ms ease,
+    stroke 300ms ease;
+}
+
+.tx-write[data-state='pending'] circle {
+  fill: var(--surface);
+  stroke: var(--ink);
+}
+
+.tx-write[data-state='kept'] circle {
+  fill: var(--ink);
+  stroke: var(--surface);
+}
+
+.tx-write[data-state='gone'] circle {
+  fill: var(--surface);
+  stroke: var(--critical);
+}
+
+.tx-svg .tx-write text {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+/* ---- 범례 ---- */
+.tx-legend svg {
+  flex: none;
+  width: 26px;
+  height: 10px;
+}
+
+.tx-legend line {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tx-legend li[data-kind='return'] line {
+  stroke-dasharray: 5 3.5;
+}
+
+.tx-legend li[data-kind='throw'] line {
+  stroke: var(--critical);
+  stroke-dasharray: 5 3.5;
+}
+
+.tx-legend i[data-outline] {
+  background: none;
+  border: 1.5px dashed var(--swatch);
+}
+
+/* ---- 설명 패널 ---- */
+.tx-panel .viz-step__body {
+  min-height: 3.2em;
+}
+
+.tx-ledger {
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--line-strong);
+  gap: 0.45rem 1.75rem;
+}
+
+.tx-ledger dd {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+@keyframes tx-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tx-travel {
+  from {
+    transform: translate(var(--fx), var(--y));
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--tx), var(--y));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-frame rect,
+  .tx-arrow[data-now],
+  .tx-skip,
+  .tx-pulse {
+    animation: none;
+  }
+}

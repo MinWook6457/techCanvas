@@ -86,7 +86,8 @@ import MyViz from '@/components/viz/spring/MyViz';
 - 닫는 `**` 바로 앞이 문장부호이고 바로 뒤에 한글이 붙으면 굵은 글씨가 풀리지 않고 별표가 그대로 보입니다. `**…입니다.**그래서`는 안 되고 `**…입니다.** 그래서`는 됩니다. `**단어**입니다`처럼 글자로 끝나면 괜찮습니다.
 - 코드 블록과 백틱 밖의 본문에는 `{`, `}`, `<`, `>`를 쓰지 않습니다. MDX가 코드로 해석합니다.
 - 표의 칸 안에 `|`를 쓰지 않습니다.
-- 다른 글로 가는 링크는 `[글자](/posts/<slug>/)` 형식입니다.
+- 다른 글로 가는 링크는 `[글자](/posts/<slug>/)` 형식입니다. 사이트는 `/techCanvas/` 아래에 배포되지만, 본문 링크에는 빌드할 때 그 경로가 자동으로 붙으므로 적지 않습니다.
+- 컴포넌트(`.astro`, `.tsx`)에서 내부 링크를 만들 때는 `/posts/…`를 그대로 쓰지 말고 `src/lib/url.ts`의 `withBase('/posts/…')`를 거칩니다.
 
 ## 6. 그림 컴포넌트
 
@@ -134,6 +135,7 @@ import MyViz from '@/components/viz/spring/MyViz';
 - **처음 화면은 서버와 브라우저에서 같아야 합니다.** `Math.random()`, `Date.now()`, `window`는 이벤트 처리나 `useEffect` 안에서만 씁니다. 무작위가 필요하면 시드가 있는 난수를 씁니다.
 - **타이머는 반드시 정리합니다.** `useEffect`에서 만든 `setInterval`, `setTimeout`은 정리 함수에서 지웁니다.
 - **SVG는 `viewBox` 폭 720~760으로 그리고** CSS에서 `min-width: 600px` 안팎을 주어 좁은 화면에서는 가로로 밀어 보게 합니다(`viz-stage--scroll`). 글자는 11px 이상.
+- **그림 파일과 계산 파일의 이름을 대소문자만 다르게 짓지 않습니다.** `Foo.tsx`와 `foo.ts`를 같이 두면 Windows에서 `import Foo from '.../Foo'`가 계산 파일로 풀려 그림이 깨집니다. `ThreadPoolSim.tsx`와 `threadPool.ts`처럼 이름 자체를 다르게 짓습니다.
 - **CSS 클래스에는 그림마다 고유한 두세 글자 접두어를 붙입니다**(`ts-`, `tp-`, `bt-`처럼). 기존 접두어와 겹치지 않게 합니다.
 - **타입 검사가 엄격합니다.** 배열을 번호로 꺼내면 `undefined`일 수 있다고 보므로 `arr[i]!`처럼 씁니다. CSS 변수를 `style`에 넣을 때는 `as CSSProperties`를 붙입니다.
 - **조작할 수 있는 것은 `<button>`이나 `<input>`으로 만들고** 그림에는 `aria-label`로 지금 상태를 글로 적습니다.

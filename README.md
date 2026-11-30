@@ -46,8 +46,8 @@
 | 카테고리 | 주요 주제 |
 |---|---|
 | AI · 머신러닝 | AI Agent, LLM, RAG, 임베딩, 경사하강법 |
-| Spring · Tomcat | Spring Boot, Tomcat 구조, 스레드 풀, Filter, Interceptor |
-| 데이터베이스 | 인덱스, 벡터 검색, 데이터 탐색 |
+| Spring · Tomcat | Spring Boot, Tomcat 구조, 스레드 풀, NIO 커넥터, Filter, Interceptor, DispatcherServlet, @Transactional, 커넥션 풀, 빈 생명주기 |
+| 데이터베이스 | 인덱스, 벡터 검색, 트랜잭션 격리 수준, MVCC |
 | 웹 · 네트워크 | HTTP, DNS, 브라우저와 서버의 통신 |
 | 알고리즘 | 정렬 알고리즘, 탐색 및 데이터 처리 |
 | 인프라 | 컨테이너, 가상 머신 |
@@ -65,8 +65,14 @@
 | 경사하강법 | 3D 손실 지형과 학습률 변화 |
 | Spring Boot | 내장 Tomcat과 외장 Tomcat의 구조 |
 | Tomcat | 요청 처리 구조와 스레드 풀 시뮬레이션 |
+| Tomcat NIO 커넥터 | 연결과 스레드를 짝짓는 두 방식 시뮬레이션 |
+| DispatcherServlet | 요청이 객체가 되고 응답이 되기까지, 400·406·415가 나는 지점 |
+| @Transactional | 프록시를 거치는 호출과 건너뛰는 호출, 롤백 규칙, 전파 |
+| 커넥션 풀 | 스레드 풀과 커넥션 풀이 겹친 고갈 시뮬레이션 |
+| 스프링 빈 | 의존 관계를 따라 빈이 만들어지는 순서와 순환 참조 |
 | 데이터베이스 인덱스 | 전체 탐색과 B-Tree 탐색 비교 |
 | 벡터 검색 | 거리 계산과 그래프 기반 탐색 |
+| 트랜잭션 격리 수준 | 두 트랜잭션의 시간표와 행 버전, 수준별 결과 |
 | 알고리즘 | 정렬 알고리즘별 실행 과정 비교 |
 | Git | Merge와 Rebase에 따른 커밋 그래프 변화 |
 | 인프라 | 컨테이너와 가상 머신의 구조 비교 |
