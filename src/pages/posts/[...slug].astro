@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categoryOf, categoryUrl } from '../../lib/categories';
+import { formatDate } from '../../lib/format';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, category, visuals } = post.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article>
+    <header class="post-header">
+      <span class="eyebrow">
+        <a href={categoryUrl(category)}>{categoryOf(category).name}</a>
+        · <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      </span>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      {
+        visuals.length > 0 && (
+          <div class="badges">
+            {visuals.map((v) => (
+              <span class="badge">{v}</span>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {
+    (older || newer) && (
+      <nav class="post-nav" aria-label="다른 글">
+        {older && (
+          <a class="prev" href={`/posts/${older.id}/`}>
+            <small>← 이전 글</small>
+            {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a class="next" href={`/posts/${newer.id}/`}>
+            <small>다음 글 →</small>
+            {newer.data.title}
+          </a>
+        )}
+      </nav>
+    )
+  }
+</BaseLayout>

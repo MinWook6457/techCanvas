@@ -1,0 +1,116 @@
+.gg-svg {
+  min-width: 600px;
+}
+
+.gg-svg text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---- 커밋 ---- */
+.gg-commit {
+  animation: gg-appear 420ms ease both;
+}
+
+.gg-commit circle {
+  stroke: var(--surface);
+  stroke-width: 2;
+  transition:
+    fill 320ms ease,
+    stroke 320ms ease;
+}
+
+.gg-commit text {
+  fill: #fff;
+}
+
+.gg-commit[data-tone='main'] circle {
+  fill: var(--s1);
+}
+
+.gg-commit[data-tone='feature'] circle {
+  fill: var(--s2);
+}
+
+.gg-commit[data-tone='merge'] circle {
+  fill: var(--s3);
+}
+
+/* 어떤 이름표도 가리키지 않게 된 커밋: 속을 비우고 점선으로 */
+.gg-commit[data-orphan] circle {
+  fill: var(--surface);
+  stroke: var(--ink-3);
+  stroke-dasharray: 4 4;
+}
+
+.gg-commit[data-orphan] text {
+  fill: var(--ink-3);
+}
+
+.gg-edge {
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: gg-appear 420ms ease both;
+  transition: stroke 320ms ease;
+}
+
+.gg-edge[data-orphan] {
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 5;
+}
+
+/* ---- 이름표 ---- */
+.gg-tag,
+.gg-head {
+  transition: transform 700ms cubic-bezier(0.3, 0.1, 0.2, 1);
+  animation: gg-appear 420ms ease both;
+}
+
+.gg-tag rect,
+.gg-tag path {
+  fill: var(--ink);
+}
+
+.gg-tag text {
+  fill: var(--page);
+  font-size: 12px;
+}
+
+.gg-head rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.gg-head text {
+  fill: var(--ink);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+.gg-command {
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+@keyframes gg-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-commit,
+  .gg-edge,
+  .gg-tag,
+  .gg-head {
+    animation: none;
+  }
+}

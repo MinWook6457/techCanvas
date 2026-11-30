@@ -1,0 +1,240 @@
+.ts-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.ts-toolbar .viz-field output {
+  min-width: 5.2em;
+  text-align: right;
+}
+
+.ts-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.ts-check input {
+  accent-color: var(--s2);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+/* ---- 무대: 왼쪽에 대기 자리, 오른쪽에 스레드 ---- */
+.ts-stage {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 13rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.ts-stage h4 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ts-stage h4 b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-queue {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-queue li {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 1.5px dashed var(--line-strong);
+}
+
+.ts-queue li[data-state='normal'] {
+  border: 0;
+  background: var(--s1);
+}
+
+.ts-queue li[data-state='slow'] {
+  border: 0;
+  background: var(--s2);
+}
+
+.ts-rejected {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease;
+}
+
+.ts-rejected b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-rejected span {
+  color: var(--critical);
+  font-weight: 700;
+}
+
+/* 방금 요청을 돌려보냈을 때 잠깐 강조 */
+.ts-rejected[data-flash] {
+  border-color: var(--critical);
+  background: color-mix(in srgb, var(--critical) 12%, transparent);
+}
+
+.ts-workers {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-workers li {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* 스레드 수를 줄였을 때, 하던 일만 마치고 사라질 스레드 */
+.ts-workers li[data-retiring] {
+  opacity: 0.45;
+}
+
+.ts-workers__name {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+}
+
+.ts-workers__track {
+  display: block;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  overflow: hidden;
+}
+
+.ts-workers__fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--s1);
+}
+
+.ts-workers__fill[data-slow] {
+  background: var(--s2);
+}
+
+/* ---- 아래 패널 ---- */
+.ts-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.ts-compare__label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.ts-compare__row {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.ts-compare__row + .ts-compare__row {
+  margin-top: 0.3rem;
+}
+
+.ts-compare__row b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-compare__track {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+.ts-compare__track span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  transition: width 240ms ease;
+}
+
+.ts-compare__track span[data-kind='in'] {
+  background: var(--neutral-fill);
+}
+
+.ts-compare__track span[data-kind='cap'] {
+  background: var(--s1);
+}
+
+.ts-verdict {
+  min-height: 5.4em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+}
+
+.ts-verdict[data-tone='good'] {
+  border-left-color: var(--good);
+}
+
+.ts-verdict[data-tone='warn'] {
+  border-left-color: var(--s4);
+}
+
+.ts-verdict[data-tone='bad'] {
+  border-left-color: var(--critical);
+}
+
+@media (max-width: 34rem) {
+  .ts-stage {
+    grid-template-columns: 1fr;
+  }
+  .ts-queue {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* 조작부 이름이 두 줄로 꺾이지 않게, 체크박스는 한 줄을 통째로 쓴다 */
+.ts-toolbar .viz-field {
+  white-space: nowrap;
+}
+
+.ts-check {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,19 @@
+---
+/**
+ * 글 안에 시각 자료를 넣는 틀.
+ * 번호("그림 1")는 CSS 카운터가 자동으로 붙이므로 caption 에는 설명만 쓴다.
+ *
+ *   <Figure caption="재생 버튼을 눌러 보세요.">
+ *     <MyViz client:visible />
+ *   </Figure>
+ */
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+---
+
+<figure class="figure">
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,173 @@
+.sr-stage {
+  display: grid;
+  gap: 0;
+}
+
+.sr-lane {
+  padding: 0.9rem 1.25rem 0.75rem;
+}
+
+.sr-lane + .sr-lane {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.sr-lane__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.sr-lane__head h4 {
+  margin: 0;
+  font-size: 0.9688rem;
+  font-weight: 720;
+  color: var(--ink);
+}
+
+.sr-lane__summary {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.sr-lane__stats {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.sr-lane__stats b {
+  display: inline-block;
+  min-width: 2.2ch;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sr-lane__stats i {
+  margin: 0 0.4em;
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+.sr-lane__done {
+  min-width: 5.2em;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--page);
+  visibility: hidden;
+}
+
+.sr-lane__done[data-on] {
+  visibility: visible;
+}
+
+/* ---- 막대 ---- */
+.sr-bars {
+  --gap: 3px;
+  --foot: 12px; /* 기준선 아래 표식이 들어갈 자리 */
+  --w: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  position: relative;
+  height: 104px;
+}
+
+.sr-lane[data-detailed] .sr-bars {
+  --gap: 6px;
+  --foot: 34px;
+  height: 210px;
+}
+
+/* 기준선 */
+.sr-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--foot);
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.sr-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  transform: translateX(calc(var(--pos) * (100% + var(--gap))));
+  transition: transform var(--dur) cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.sr-bar__fill {
+  width: 100%;
+  height: calc(var(--h) * (100% - var(--foot)));
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: var(--s1);
+}
+
+.sr-bar[data-state='compare'] .sr-bar__fill {
+  background: var(--s2);
+}
+
+.sr-bar[data-state='fixed'] .sr-bar__fill {
+  background: var(--s3);
+}
+
+.sr-bar[data-state='pivot'] .sr-bar__fill {
+  background: var(--ink);
+}
+
+/* 색만으로 구분하지 않도록 기준선 아래에 모양 표식을 둔다 */
+.sr-bar__mark {
+  flex: none;
+  width: 0;
+  height: 0;
+  margin: 3px 0 3px;
+  border: 3px solid transparent;
+}
+
+.sr-bar[data-state='compare'] .sr-bar__mark {
+  border-width: 0 4px 6px;
+  border-bottom-color: var(--ink);
+}
+
+.sr-bar[data-state='pivot'] .sr-bar__mark {
+  border-color: var(--ink);
+  transform: rotate(45deg);
+}
+
+.sr-bar__value {
+  flex: none;
+  height: 22px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 22px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-bar[data-state='compare'] .sr-bar__value,
+.sr-bar[data-state='pivot'] .sr-bar__value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sr-note {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  color: var(--ink);
+  white-space: pre;
+}

@@ -1,0 +1,175 @@
+.vs-svg {
+  min-width: 560px;
+  cursor: crosshair;
+}
+
+.vs-svg .vs-label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---- 길 ---- */
+.vs-edges line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.vs-edges {
+  transition: opacity 300ms ease;
+}
+
+/* 전부 비교에서는 길을 쓰지 않는다 */
+.vs-edges[data-hidden] {
+  opacity: 0;
+}
+
+.vs-highways line {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.vs-ray {
+  stroke: var(--s1);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+  opacity: 0.8;
+}
+
+.vs-path {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- 점 ---- */
+.vs-point {
+  pointer-events: none;
+}
+
+.vs-point__dot {
+  fill: var(--line-strong);
+  stroke: var(--surface);
+  stroke-width: 2;
+  transition: fill 160ms ease;
+}
+
+.vs-point__ring {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.vs-point[data-state='seen'] .vs-point__dot,
+.vs-point[data-state='best'] .vs-point__dot {
+  fill: var(--s1);
+}
+
+.vs-point[data-state='path'] .vs-point__dot,
+.vs-point[data-state='current'] .vs-point__dot {
+  fill: var(--s2);
+}
+
+.vs-point[data-state='current'] .vs-point__dot {
+  r: 8px;
+}
+
+.vs-point[data-state='best'] .vs-point__dot,
+.vs-point[data-state='answer'] .vs-point__dot {
+  fill: var(--s3);
+  r: 8.5px;
+}
+
+.vs-truth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.vs-query {
+  pointer-events: none;
+}
+
+.vs-query path {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* ---- 아래 패널 ---- */
+.vs-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.vs-panel__label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.vs-bars {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-bars li {
+  display: grid;
+  grid-template-columns: 8.2em minmax(0, 1fr) 3.4em;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+}
+
+.vs-bars li[data-live] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.vs-bars__track {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+.vs-bars__track span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--s1);
+}
+
+.vs-bars__value {
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-note {
+  min-height: 3.2em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink);
+}
+
+/* 출발점이 왼쪽 아래에 있으므로 안내 문구는 오른쪽 아래에 둔다 */
+.vs .viz-hint {
+  left: auto;
+  right: 0.9rem;
+}

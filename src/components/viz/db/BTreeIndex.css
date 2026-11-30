@@ -1,0 +1,161 @@
+.bt-svg {
+  min-width: 680px;
+}
+
+.bt-svg text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-svg .bt-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.bt-svg .bt-caption--small {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.bt-query {
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.bt-query b {
+  color: var(--ink);
+}
+
+/* ---- 트리 ---- */
+.bt-tree {
+  transition: opacity 320ms ease;
+}
+
+/* 훑기에서는 인덱스를 쓰지 않으므로 뒤로 물린다 */
+.bt-tree[data-dim] {
+  opacity: 0.32;
+}
+
+.bt-node > rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 200ms ease,
+    stroke-width 200ms ease;
+}
+
+.bt-node line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.bt-node[data-state='seen'] > rect {
+  stroke: var(--s1);
+  stroke-width: 2;
+}
+
+.bt-node[data-state='now'] > rect {
+  stroke: var(--s2);
+  stroke-width: 3;
+}
+
+.bt-node__hit {
+  fill: var(--s2);
+}
+
+.bt-svg .bt-node text[data-hit] {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.bt-edge {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: stroke 200ms ease;
+}
+
+.bt-edge[data-on] {
+  stroke: var(--s1);
+  stroke-width: 2.5;
+}
+
+.bt-pointer {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+
+.bt-pointer[data-on] {
+  stroke-dasharray: none;
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+/* ---- 테이블 행 ---- */
+.bt-row {
+  cursor: pointer;
+  outline: none;
+}
+
+.bt-row rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 140ms ease,
+    stroke 140ms ease;
+}
+
+.bt-row:hover rect,
+.bt-row:focus-visible rect {
+  stroke: var(--ink-2);
+}
+
+/* 이미 읽고 지나간 행 */
+.bt-row[data-state='seen'] rect {
+  fill: var(--surface-2);
+  stroke: var(--line);
+}
+
+.bt-svg .bt-row[data-state='seen'] text {
+  fill: var(--ink-3);
+}
+
+.bt-row[data-state='now'] rect {
+  stroke: var(--s2);
+  stroke-width: 3;
+}
+
+.bt-row[data-state='found'] rect {
+  fill: var(--s2);
+  stroke: var(--s2);
+}
+
+.bt-svg .bt-row[data-state='found'] text {
+  fill: #fff;
+  font-weight: 700;
+}
+
+/* ---- 아래 패널 ---- */
+.bt-panel {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bt-note {
+  min-height: 3.2em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink);
+}

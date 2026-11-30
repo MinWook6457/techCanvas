@@ -1,0 +1,74 @@
+---
+title: Tomcat 엔진 안에서 요청이 지나가는 길
+description: Tomcat은 상자 안에 상자가 든 구조입니다. Connector, Engine, Host, Context, Wrapper. 요청 하나가 이 층들을 차례로 통과해 Spring 컨트롤러에 닿기까지, 층마다 주소의 어느 조각을 보는지 따라가 봅니다.
+date: 2026-11-30T10:00:00+09:00
+category: spring
+visuals: [애니메이션, 인터랙티브]
+thumb: nested
+---
+
+import Figure from '@/components/Figure.astro';
+import TomcatRequestPath from '@/components/viz/spring/TomcatRequestPath';
+
+[앞 글](/posts/spring-boot-embedded-tomcat/)에서 Tomcat이 포트를 열고 HTTP를 읽는 역할을 맡는다고 했습니다. 이번에는 그 안으로 들어갑니다. Tomcat의 설정 파일이나 로그를 보면 Engine, Host, Context 같은 낯선 이름이 나오는데, 이것들은 서로 나란히 있는 부품이 아니라 **하나가 다른 하나를 품고 있는 상자들**입니다.
+
+요청은 가장 바깥 상자에서 출발해 안으로 들어갑니다. 재미있게도 층을 하나 내려갈 때마다 **주소의 서로 다른 조각**을 봅니다.
+
+<Figure caption="주황색으로 칠해진 주소 조각이 지금 그 층이 들여다보는 부분입니다. 위쪽 버튼으로 외장 Tomcat과 Spring Boot 내장 Tomcat을 바꿔 가며 비교해 보세요. 구조는 같고 채워진 값만 다릅니다.">
+  <TomcatRequestPath client:visible />
+</Figure>
+
+## 층마다 맡은 질문이 다르다
+
+| 층 | 답하는 질문 | 무엇을 보고 정하나 |
+| --- | --- | --- |
+| Connector | 어느 문으로 들어왔나 | 포트 |
+| Engine | (고르지 않는다. 모든 문의 요청이 여기로 모인다) | |
+| Host | 어느 사이트인가 | 도메인 이름 |
+| Context | 어느 웹 애플리케이션인가 | 경로의 앞부분 |
+| Wrapper | 어느 서블릿인가 | 남은 경로 |
+| (Spring) | 어느 컨트롤러 메서드인가 | 남은 경로, HTTP 메서드 등 |
+
+마지막 줄만 Tomcat의 일이 아닙니다. Tomcat은 "이 요청은 `DispatcherServlet`이 받는다"까지만 정하고 손을 뗍니다. 그 안에서 `OrderController`로 갈지 `MemberController`로 갈지는 Tomcat이 알지도, 관여하지도 않습니다.
+
+## 설정 파일에 그대로 적혀 있다
+
+이 구조는 추상적인 개념이 아니라 외장 Tomcat의 `conf/server.xml`에 글자 그대로 적혀 있습니다. 태그가 안겨 있는 모양이 곧 상자가 안겨 있는 모양입니다.
+
+```xml
+<Server port="8005" shutdown="SHUTDOWN">
+  <Service name="Catalina">
+    <Connector port="8080" protocol="HTTP/1.1" connectionTimeout="20000" />
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="true" />
+    </Engine>
+  </Service>
+</Server>
+```
+
+그림에 없던 바깥 상자가 둘 더 있습니다. `Server`는 Tomcat 전체이고, `Service`는 **커넥터 여럿을 엔진 하나에 묶는 끈**입니다. HTTP용 8080과 HTTPS용 8443 커넥터를 둘 다 두어도 엔진은 하나라서 어느 문으로 들어오든 같은 앱에 닿습니다.
+
+`Context`는 이 파일에 보이지 않습니다. `Host`의 `appBase="webapps"`가 가리키는 폴더에 WAR를 넣으면 Tomcat이 알아서 Context를 만들기 때문입니다. `store.war`를 넣으면 경로가 `/store`인 Context가 생깁니다. 주소에 앱 이름이 붙는 것도 이 때문입니다.
+
+## 그 404는 어느 층에서 났을까
+
+이 구조를 알면 가장 쓸모 있는 곳이 404를 만났을 때입니다. 404는 "못 찾았다"는 뜻인데, **누가 무엇을 못 찾았는지**에 따라 원인이 전혀 다릅니다.
+
+- **Tomcat이 낸 404.** 흰 바탕에 "HTTP Status 404 – Not Found"라는 제목과 Tomcat 버전이 적힌 페이지입니다. 요청이 Spring에 닿지도 못했다는 뜻입니다. 주소의 앱 이름이 틀렸거나, WAR 배포가 실패했거나, 앱이 뜨다가 죽은 경우입니다. 컨트롤러 코드를 들여다봐야 소용없고 Tomcat 로그를 봐야 합니다.
+- **Spring이 낸 404.** Spring Boot라면 "Whitelabel Error Page"이거나 `status`, `error`, `path`가 담긴 JSON입니다. 요청이 `DispatcherServlet`까지는 잘 왔는데 맞는 컨트롤러 메서드가 없다는 뜻입니다. `@RequestMapping`의 경로나 HTTP 메서드를 확인해야 합니다.
+
+생김새만 봐도 요청이 어디까지 들어갔다가 돌아왔는지 알 수 있습니다.
+
+## 서블릿 매핑과 `.do`
+
+Wrapper 층에서 "남은 경로를 서블릿 매핑과 맞춰 본다"고 했습니다. 오래된 Spring 프로젝트의 주소가 `.do`로 끝나는 이유가 여기 있습니다. `DispatcherServlet`을 `*.do`에만 매핑해 두어서 `.do`로 끝나는 요청만 Spring으로 가고 이미지나 CSS 같은 나머지는 Tomcat의 기본 서블릿이 직접 내보내도록 한 것입니다.
+
+Spring Boot는 `DispatcherServlet`을 `/`에 매핑합니다. 다른 서블릿이 가져가지 않은 요청은 전부 받습니다. 그래서 주소에 꼬리표가 필요 없고 정적 파일도 Spring이 맡아서 내보냅니다.
+
+## Spring Boot에서는 왜 안 보일까
+
+그림을 Spring Boot 쪽으로 바꿔 보면 상자는 그대로인데 고를 것이 없습니다. Host는 `localhost` 하나, Context도 경로가 빈 것 하나뿐입니다. 층은 있지만 선택지가 하나라서 있는 줄 모르고 지나갑니다.
+
+그래도 이 층들은 설정으로 드러납니다. `server.servlet.context-path=/store`를 주면 Context에 경로가 생겨서 외장 Tomcat에 올렸을 때와 같은 주소 모양이 됩니다.
+
+마지막 단계에서 짚은 사실을 다시 꺼내면서 마칩니다. 요청이 들어와서 응답이 나갈 때까지 **스레드 하나가 이 길을 처음부터 끝까지 걷습니다.** 컨트롤러가 데이터베이스 응답을 기다리며 멈춰 있으면 그 스레드도 함께 멈춰 있습니다. 그런 스레드가 몇 개나 있고 다 차면 어떻게 되는지가 [다음 글](/posts/tomcat-thread-pool/)의 주제입니다.

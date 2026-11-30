@@ -1,0 +1,373 @@
+.cp-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+/* 조작부 이름이 두 줄로 꺾이지 않게 */
+.cp-toolbar .viz-field {
+  white-space: nowrap;
+}
+
+.cp-toolbar .viz-field output {
+  min-width: 5.2em;
+  text-align: right;
+}
+
+/* 체크박스 둘은 한 줄을 통째로 쓴다 */
+.cp-checks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.5rem;
+}
+
+.cp-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.cp-check input {
+  accent-color: var(--s2);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex: none;
+}
+
+/* ---- 무대: 위에 스레드를 기다리는 줄, 왼쪽에 스레드, 오른쪽에 커넥션 풀 ---- */
+.cp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.cp-stage h4 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.cp-stage h4 b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-stage ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cp-front {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.cp-front h4 {
+  margin: 0;
+}
+
+.cp-stage .cp-queue {
+  display: flex;
+  gap: 4px;
+}
+
+.cp-queue li {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px dashed var(--line-strong);
+}
+
+.cp-queue li[data-filled] {
+  border: 0;
+  background: var(--neutral-fill);
+}
+
+/* 실패 건수. 방금 일어났을 때 잠깐 강조한다 */
+.cp-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease;
+}
+
+.cp-alert b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-alert span {
+  color: var(--critical);
+  font-weight: 700;
+}
+
+.cp-alert[data-flash] {
+  border-color: var(--critical);
+  background: color-mix(in srgb, var(--critical) 12%, transparent);
+}
+
+.cp-pool .cp-alert {
+  margin-top: 0.75rem;
+}
+
+/* ---- 요청 스레드 ---- */
+.cp-thread {
+  display: grid;
+  grid-template-columns: 3.7em minmax(2.5rem, 1fr) 10.2em;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 5px;
+  outline: 1.5px solid transparent;
+  outline-offset: 1px;
+  transition: outline-color 240ms ease;
+}
+
+/* 방금 시간 초과로 요청이 실패한 스레드 */
+.cp-thread[data-timeout] {
+  outline-color: var(--critical);
+}
+
+.cp-thread__name,
+.cp-conn__name {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+}
+
+.cp-thread__track {
+  display: block;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  overflow: hidden;
+}
+
+.cp-thread__fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--s3);
+  transition: width 100ms linear;
+}
+
+.cp-thread[data-state='db'] .cp-thread__fill {
+  background: var(--s1);
+}
+
+.cp-thread[data-state='held'] .cp-thread__fill {
+  background: var(--s2);
+}
+
+/* 기다리는 막대는 빗금. 오른쪽 끝에 닿으면 시간 초과다 */
+.cp-thread[data-state='wait'] .cp-thread__fill,
+.cp-legend__wait {
+  background: repeating-linear-gradient(135deg, var(--neutral-fill) 0 3px, transparent 3px 6px);
+}
+
+.cp-thread__label {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cp-thread[data-state='idle'] .cp-thread__label {
+  color: var(--ink-3);
+}
+
+.cp-thread[data-state='wait'] .cp-thread__label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cp-thread[data-timeout] .cp-thread__label {
+  color: var(--critical);
+  font-weight: 600;
+}
+
+/* ---- 커넥션 풀 ---- */
+.cp-conn {
+  display: grid;
+  grid-template-columns: 3.7em minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* 풀 크기를 줄였을 때, 돌아오면 없어질 커넥션 */
+.cp-conn[data-retiring] {
+  opacity: 0.45;
+}
+
+.cp-conn__slot {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  overflow: hidden;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cp-conn__slot::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.cp-conn[data-state='db'] .cp-conn__slot {
+  border: 1.5px solid var(--s1);
+  background: color-mix(in srgb, var(--s1) 14%, transparent);
+  color: var(--ink);
+}
+
+.cp-conn[data-state='db'] .cp-conn__slot::before {
+  background: var(--s1);
+  box-shadow: none;
+}
+
+.cp-conn[data-state='held'] .cp-conn__slot {
+  border: 1.5px solid var(--s2);
+  background: color-mix(in srgb, var(--s2) 14%, transparent);
+  color: var(--ink);
+}
+
+.cp-conn[data-state='held'] .cp-conn__slot::before {
+  background: var(--s2);
+  box-shadow: none;
+}
+
+/* 새어 버린 커넥션: 주인은 떠났는데 빌려 나간 채로 남았다 */
+.cp-conn[data-state='leaked'] .cp-conn__slot {
+  border: 1.5px solid var(--ink-2);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--neutral-fill) 30%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cp-conn[data-state='leaked'] .cp-conn__slot::before {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.cp-legend {
+  grid-column: 1 / -1;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+/* ---- 아래 패널 ---- */
+.cp-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.cp-compare__label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.cp-compare__row {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.cp-compare__row + .cp-compare__row {
+  margin-top: 0.3rem;
+}
+
+.cp-compare__row b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-compare__track {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+.cp-compare__track span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  transition: width 240ms ease;
+}
+
+.cp-compare__track span[data-kind='need'] {
+  background: var(--neutral-fill);
+}
+
+.cp-compare__track span[data-kind='pool'] {
+  background: var(--s1);
+}
+
+.cp-verdict {
+  min-height: 6.8em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+}
+
+.cp-verdict[data-tone='good'] {
+  border-left-color: var(--good);
+}
+
+.cp-verdict[data-tone='warn'] {
+  border-left-color: var(--s4);
+}
+
+.cp-verdict[data-tone='bad'] {
+  border-left-color: var(--critical);
+}
+
+@media (max-width: 38rem) {
+  .cp-stage {
+    grid-template-columns: 1fr;
+  }
+}

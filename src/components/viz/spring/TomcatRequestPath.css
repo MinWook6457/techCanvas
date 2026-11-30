@@ -1,0 +1,122 @@
+.tp-svg {
+  min-width: 660px;
+}
+
+/* ---- 주소 ---- */
+.tp-url {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.tp-url span {
+  padding: 0 1px;
+  border-radius: 4px;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+/* 지금 이 층이 들여다보는 조각 */
+.tp-url span[data-on] {
+  background: var(--s2);
+  color: #fff;
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+/* ---- 상자 ---- */
+.tp-box rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease,
+    fill 260ms ease;
+}
+
+.tp-svg .tp-box__name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 720;
+  fill: var(--ink-2);
+  transition: fill 260ms ease;
+}
+
+.tp-svg .tp-box__detail {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-3);
+}
+
+.tp-box[data-state='seen'] rect {
+  stroke: var(--s1);
+  stroke-width: 2;
+}
+
+.tp-box[data-state='seen'] .tp-box__name,
+.tp-box[data-state='now'] .tp-box__name {
+  fill: var(--ink);
+}
+
+.tp-box[data-state='seen'] .tp-box__detail,
+.tp-box[data-state='now'] .tp-box__detail {
+  fill: var(--ink-2);
+}
+
+.tp-box[data-state='now'] rect {
+  stroke: var(--s2);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--s2) 9%, var(--surface));
+}
+
+/* 가장 안쪽 두 상자는 Tomcat 이 아니라 Spring 의 것 */
+.tp-box--spring rect {
+  stroke-dasharray: 5 4;
+}
+
+.tp-box--spring[data-state='seen'] rect,
+.tp-box--spring[data-state='now'] rect {
+  stroke-dasharray: none;
+}
+
+/* ---- 요청 ---- */
+.tp-trail {
+  fill: var(--s2);
+  transition: width 700ms cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.tp-trail[data-returning] {
+  fill: var(--s3);
+}
+
+.tp-token {
+  transition: transform 700ms cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.tp-token circle {
+  fill: var(--s2);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+
+.tp-token circle[data-returning] {
+  fill: var(--s3);
+}
+
+.tp-token path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

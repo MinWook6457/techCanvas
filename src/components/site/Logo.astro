@@ -1,0 +1,28 @@
+---
+// techCanvas 모노그램: 네모난 C(캔버스 틀) 안에 소문자 t, 그리고 틀이 열린 쪽에 찍힌 주황 점.
+// 파비콘(public/favicon.svg)과 같은 그림이므로 고칠 때는 둘을 함께 고친다.
+interface Props {
+  size?: number;
+}
+const { size = 26 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <rect width="32" height="32" rx="7.5" fill="var(--accent)"></rect>
+  <path
+    d="M23.5 8 H12 a4 4 0 0 0 -4 4 V20 a4 4 0 0 0 4 4 H23.5"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <path
+    d="M16.5 11.5 V18 a2.6 2.6 0 0 0 2.6 2.6 H20.5"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <path d="M13 14.2 H20.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"></path>
+  <circle cx="24.6" cy="16" r="2.4" fill="#eb6834"></circle>
+</svg>

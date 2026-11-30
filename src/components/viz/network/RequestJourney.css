@@ -1,0 +1,196 @@
+/* 좁은 화면에서는 글자가 뭉개지지 않도록 가로 스크롤을 허용한다 */
+.rj-svg {
+  min-width: 620px;
+}
+
+.rj-svg text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+/* ---- 노드 ---- */
+.rj-node__card {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 240ms ease,
+    stroke-width 240ms ease;
+}
+
+.rj-node[data-active] .rj-node__card {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.rj-svg .rj-node__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rj-svg .rj-node__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.rj-icon__frame {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+
+.rj-icon__line {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.rj-icon__dot {
+  fill: var(--ink-2);
+}
+
+.rj-node[data-active] .rj-icon__dot {
+  fill: var(--accent);
+}
+
+/* 응답을 받은 뒤 브라우저 창 안에 내용이 채워진다 */
+.rj-icon__page {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 44;
+  stroke-dashoffset: 44;
+}
+
+.rj-icon[data-rendered] .rj-icon__page {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 520ms ease calc(var(--i) * 220ms + 200ms);
+}
+
+/* ---- 길 ---- */
+.rj-link {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+  transition: stroke 300ms ease;
+}
+
+.rj-link[data-state='tcp'] {
+  stroke: var(--s1);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+.rj-link[data-state='tls'] {
+  stroke: var(--s3);
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+.rj-link--live {
+  stroke: var(--s2);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: rj-flow 700ms linear infinite;
+}
+
+.rj-arrowhead {
+  fill: var(--s2);
+}
+
+@keyframes rj-flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+.rj-svg .rj-status text {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+.rj-status__lock {
+  fill: var(--s3);
+}
+
+.rj-status__shackle {
+  fill: none;
+  stroke: var(--s3);
+  stroke-width: 1.8;
+}
+
+/* ---- 브라우저가 아는 것 ---- */
+.rj-known rect {
+  fill: var(--surface-2);
+  stroke: var(--line);
+}
+
+.rj-svg .rj-known text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink);
+  animation: rj-fade 400ms ease both;
+}
+
+.rj-svg .rj-known__hot {
+  fill: var(--accent-ink);
+  font-weight: 700;
+}
+
+.rj-svg .rj-known__dim {
+  fill: var(--ink-3);
+}
+
+/* ---- 메시지 꼬리표 ---- */
+.rj-tag {
+  transform: translate(var(--tx), var(--ty));
+  animation: rj-travel 1300ms cubic-bezier(0.45, 0.05, 0.2, 1) both;
+}
+
+.rj-tag rect {
+  fill: var(--ink);
+}
+
+.rj-tag circle {
+  fill: var(--s2);
+}
+
+.rj-svg .rj-tag text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--page);
+}
+
+@keyframes rj-travel {
+  from {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--tx), var(--ty));
+    opacity: 1;
+  }
+}
+
+@keyframes rj-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-tag,
+  .rj-link--live,
+  .rj-svg .rj-known text {
+    animation: none;
+  }
+}

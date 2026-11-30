@@ -1,0 +1,27 @@
+---
+// 카테고리 탭. 홈과 카테고리 페이지 위쪽에 같은 모양으로 들어간다.
+import { CATEGORIES, categoryUrl, type CategoryId } from '../../lib/categories';
+import { countByCategory, type Post } from '../../lib/posts';
+
+interface Props {
+  /** 전체 글 (개수 표시용) */
+  posts: Post[];
+  /** 지금 보고 있는 카테고리. 없으면 "전체" */
+  current?: CategoryId;
+}
+const { posts, current } = Astro.props;
+const counts = countByCategory(posts);
+---
+
+<nav class="cat-nav" aria-label="카테고리">
+  <a href="/#posts" aria-current={current ? undefined : 'page'}>
+    전체 <span>{posts.length}</span>
+  </a>
+  {
+    CATEGORIES.filter((c) => counts.get(c.id)).map((c) => (
+      <a href={`${categoryUrl(c.id)}#posts`} aria-current={current === c.id ? 'page' : undefined}>
+        {c.name} <span>{counts.get(c.id)}</span>
+      </a>
+    ))
+  }
+</nav>

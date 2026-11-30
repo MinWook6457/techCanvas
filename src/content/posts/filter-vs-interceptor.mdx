@@ -1,0 +1,99 @@
+---
+title: 필터와 인터셉터는 어디서 실행되는가
+description: 둘 다 컨트롤러 앞뒤에 공통 처리를 끼워 넣는 도구라서 늘 헷갈립니다. 차이는 누가 부르느냐입니다. 하나는 Tomcat이, 하나는 Spring이 부릅니다. 요청이 들어갔다 나오는 길을 따라가며 그 경계를 봅니다.
+date: 2026-11-30T12:00:00+09:00
+category: spring
+visuals: [애니메이션, 인터랙티브]
+thumb: pipeline
+---
+
+import Figure from '@/components/Figure.astro';
+import FilterInterceptor from '@/components/viz/spring/FilterInterceptor';
+
+로그인 검사를 어디에 넣을까. 요청 로그는 어디서 찍을까. Spring으로 웹 개발을 하면 반드시 만나는 질문이고 답으로 늘 두 가지가 나옵니다. 필터와 인터셉터. 하는 일이 비슷해 보여서 설명을 읽어도 금방 다시 헷갈립니다.
+
+구분하는 기준은 하나면 충분합니다. **누가 부르느냐.** 필터는 Tomcat이 부르고, 인터셉터는 Spring이 부릅니다. [Tomcat 엔진 글](/posts/tomcat-request-path/)에서 본 것처럼 그 둘의 경계는 `DispatcherServlet`입니다.
+
+<Figure caption="요청이 안쪽으로 들어갔다가 같은 길로 되돌아 나옵니다. 왼쪽 점선 영역은 Tomcat이 부르는 것, 오른쪽은 Spring이 부르는 것입니다.">
+  <FilterInterceptor client:visible />
+</Figure>
+
+## 서 있는 자리가 다르면 보이는 것이 다르다
+
+| | 필터 | 인터셉터 |
+| --- | --- | --- |
+| 부르는 쪽 | Tomcat (서블릿 컨테이너) | Spring (`DispatcherServlet`) |
+| 실행되는 때 | 서블릿에 닿기 전과 후 | 컨트롤러 메서드의 전과 후 |
+| 알고 있는 것 | 주소, 헤더, 본문 같은 날것의 HTTP | 그에 더해 어느 컨트롤러 메서드가 처리할지 |
+| 여기서만 되는 일 | 요청·응답 객체를 다른 것으로 바꿔 넘기기 | 처리할 메서드의 애너테이션 읽기 |
+| 걸리는 범위 | 그 앱으로 오는 모든 요청 | `DispatcherServlet`을 거치는 요청만 |
+| 여기서 난 예외 | `@ExceptionHandler`가 잡지 못한다 | 잡는다 |
+
+네 번째 줄이 둘의 쓰임새를 가릅니다. 필터는 `chain.doFilter(request, response)`에 **원래 것이 아닌 다른 객체**를 넣어 넘길 수 있습니다. 본문을 여러 번 읽을 수 있게 감싸거나, 응답을 압축하려고 감싸는 일이 그래서 필터에서만 됩니다. 인터셉터는 객체를 바꿔치기하지 못하는 대신, **이 요청을 누가 처리할지 정해진 뒤에** 불리므로 "이 메서드에 `@AdminOnly`가 붙어 있는가" 같은 것을 물어볼 수 있습니다.
+
+## 예외가 엉뚱한 곳으로 가는 이유
+
+마지막 줄은 실제로 많은 사람이 시간을 쓰는 함정입니다.
+
+`@RestControllerAdvice`와 `@ExceptionHandler`로 예외를 한곳에서 처리하도록 잘 만들어 두었는데, 필터에서 던진 예외만 유독 잡히지 않고 기본 오류 화면이 나옵니다. 그림을 보면 이유가 보입니다. 예외 처리기는 `DispatcherServlet` **안에서** 일합니다. 필터는 그 바깥에 있으므로, 필터의 예외는 `DispatcherServlet`을 거치지 않고 곧장 Tomcat으로 올라갑니다.
+
+그래서 인증 필터는 예외를 던지는 대신 **응답을 직접 써서 돌려보냅니다.** 상태 코드를 401로 정하고 본문을 채운 뒤 `chain.doFilter()`를 부르지 않고 끝내는 식입니다.
+
+## 필터는 Spring 바깥의 것인가
+
+절반만 맞습니다. Spring Boot에서는 필터 클래스에 `@Component`를 붙이면 Spring이 그 객체를 만들어서 Tomcat에 대신 등록해 줍니다. 그래서 필터 안에서도 다른 빈을 주입받아 쓸 수 있습니다.
+
+하지만 **만드는 쪽이 Spring일 뿐, 부르는 쪽은 여전히 Tomcat**입니다. 실행 순서도, 예외가 가는 길도 위에서 본 그대로입니다. Spring Security가 좋은 예입니다. Spring의 일부이지만 필터로 구현되어 있어서 요청이 컨트롤러 근처에 가기 한참 전에 인증과 권한을 걸러 냅니다.
+
+## 코드로 보면
+
+필터는 메서드 하나가 요청과 응답을 통째로 감쌉니다. `chain.doFilter()` 윗줄이 들어가는 길, 아랫줄이 나오는 길입니다.
+
+```java
+@Component
+public class TraceFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+        long start = System.currentTimeMillis();           // 들어가는 길
+        try {
+            chain.doFilter(request, response);             // 안쪽 전체가 이 한 줄에서 실행된다
+        } finally {
+            long took = System.currentTimeMillis() - start; // 나오는 길
+            log.info("{} {}ms", request.getRequestURI(), took);
+        }
+    }
+}
+```
+
+인터셉터는 시점마다 메서드가 나뉘어 있고, 세 번째 인자로 **처리할 대상**을 받습니다.
+
+```java
+public class AdminInterceptor implements HandlerInterceptor {
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if (handler instanceof HandlerMethod method && method.hasMethodAnnotation(AdminOnly.class)) {
+            if (!isAdmin(request)) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                return false;                              // 컨트롤러는 실행되지 않는다
+            }
+        }
+        return true;
+    }
+}
+```
+
+인터셉터는 `WebMvcConfigurer`의 `addInterceptors()`에서 등록하고 어떤 주소에 적용할지도 거기서 정합니다.
+
+## 어디에 넣을까
+
+- **필터에 넣는 것.** 인코딩, CORS, 인증, 요청과 응답을 감싸야 하는 로깅이나 압축. Spring MVC를 거치든 말든 모든 요청에 걸려야 하는 것들입니다.
+- **인터셉터에 넣는 것.** 컨트롤러 메서드를 기준으로 판단해야 하는 것. 애너테이션 기반 권한 검사, 메서드별 실행 시간 측정, 로그인한 사용자 정보를 미리 꺼내 두기.
+
+판단이 서지 않으면 이렇게 물어보면 됩니다. **이 처리에 "어느 컨트롤러가 받는가"라는 정보가 필요한가.** 필요하면 인터셉터, 필요 없으면 필터입니다.
+
+## 네 편을 돌아보며
+
+[Tomcat이 어떻게 켜지는지](/posts/spring-boot-embedded-tomcat/)에서 시작해, [요청이 Tomcat의 층들을 지나는 길](/posts/tomcat-request-path/), [그 길을 걷는 스레드](/posts/tomcat-thread-pool/), 그리고 그 길 위에 끼워 넣는 필터와 인터셉터까지 왔습니다. 네 편을 관통하는 선은 하나입니다. **`DispatcherServlet`을 경계로 바깥은 Tomcat, 안쪽은 Spring.** 무언가 이상하게 동작할 때 "이것은 경계의 어느 쪽에서 일어난 일인가"를 먼저 물으면 찾아볼 곳이 절반으로 줄어듭니다.

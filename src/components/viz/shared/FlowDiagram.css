@@ -1,0 +1,143 @@
+/* 좁은 화면에서는 글자가 뭉개지지 않도록 가로 스크롤을 허용한다 */
+.fd-svg {
+  min-width: 640px;
+}
+
+.fd-svg text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+.fd-svg .fd-annotation {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+
+/* ---- 상자 ---- */
+.fd-node {
+  transition: opacity 320ms ease;
+}
+
+.fd-node[data-idle] {
+  opacity: 0.42;
+}
+
+.fd-node rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 240ms ease,
+    stroke-width 240ms ease;
+}
+
+.fd-node[data-active] rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fd-svg .fd-node__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fd-svg .fd-node__sub {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+  animation: fd-fade 420ms ease both;
+}
+
+/* ---- 길 ---- */
+.fd-link {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+  transition: stroke 300ms ease;
+}
+
+.fd-link[data-used] {
+  stroke: var(--ink-3);
+  stroke-dasharray: none;
+}
+
+.fd-link--live {
+  stroke: var(--s2);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: fd-flow 700ms linear infinite;
+}
+
+.fd-arrowhead {
+  fill: var(--s2);
+}
+
+/* ---- 꼬리표 ---- */
+.fd-tag {
+  transform: translate(var(--tx), var(--ty));
+  animation: fd-travel 1300ms cubic-bezier(0.45, 0.05, 0.2, 1) both;
+}
+
+.fd-tag rect {
+  fill: var(--ink);
+}
+
+.fd-tag circle {
+  fill: var(--s2);
+}
+
+.fd-svg .fd-tag text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--page);
+}
+
+@keyframes fd-flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+@keyframes fd-travel {
+  from {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--tx), var(--ty));
+    opacity: 1;
+  }
+}
+
+@keyframes fd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-tag,
+  .fd-link--live,
+  .fd-svg .fd-node__sub {
+    animation: none;
+  }
+}
+
+/* ---- 묶음 영역 ---- */
+.fd-region rect {
+  fill: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+
+.fd-svg .fd-region text {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}

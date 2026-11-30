@@ -1,0 +1,387 @@
+/* ------------------------------------------------------------------
+   시각화 공통 틀
+   모든 그림은 .viz 카드 안에  [toolbar] → stage → panel → controls  순서로 쌓는다.
+   ------------------------------------------------------------------ */
+
+.viz {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+/* 점 격자가 깔린 "캔버스" */
+.viz-stage {
+  position: relative;
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.viz-stage--scroll {
+  overflow-x: auto;
+}
+
+.viz-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viz-canvas {
+  position: relative;
+  isolation: isolate;
+  height: clamp(320px, 58vw, 470px);
+}
+
+.viz-canvas canvas {
+  cursor: grab;
+}
+
+.viz-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.viz-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.viz-hint {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.7rem;
+  z-index: 20;
+  margin: 0;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+/* ---------------- 위쪽 도구 막대 ---------------- */
+
+.viz-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.viz-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.viz-field output,
+.viz-field b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-range {
+  accent-color: var(--accent);
+  min-width: 7rem;
+  flex: 1;
+  margin: 0;
+}
+
+.viz-seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.viz-seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8438rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.viz-seg button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.viz-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.viz-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--swatch, var(--s1));
+}
+
+/* ---------------- 설명 패널 ---------------- */
+
+.viz-panel {
+  padding: 1rem 1.25rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.viz-step {
+  min-height: 6.6em;
+}
+
+.viz-step__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.3rem;
+}
+
+.viz-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7188rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.viz-step__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.viz-step__body {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.viz-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+}
+
+.viz-readout div {
+  display: flex;
+  flex-direction: column;
+}
+
+.viz-readout dt {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.viz-readout dd {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 재생 컨트롤 ---------------- */
+
+.viz-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.viz-controls__buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.viz-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8438rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.viz-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.viz-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.viz-btn--primary {
+  padding: 0 0.85rem 0 0.7rem;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+
+.viz-btn--primary:hover:not(:disabled) {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.viz-dots {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.viz-dots li {
+  flex: 1;
+}
+
+.viz-dots button {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.viz-dots button::before {
+  content: '';
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  transition: background-color 160ms ease;
+}
+
+.viz-dots button[data-state='past']::before {
+  background: var(--ink-3);
+}
+
+.viz-dots button[aria-current='step']::before {
+  background: var(--accent);
+}
+
+.viz-dots button:hover::before {
+  background: var(--ink-2);
+}
+
+.viz-count {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------- 3D 장면 위에 얹는 DOM 라벨 ---------------- */
+
+.viz-3d-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 260ms ease;
+}
+
+.viz-3d-label--tag {
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--page);
+}
+
+.viz-3d-label--title {
+  font-size: 0.875rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.viz-3d-label--title small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.viz-3d-label--on-fill {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+@media (max-width: 40rem) {
+  .viz-3d-label {
+    font-size: 0.6875rem;
+  }
+  .viz-3d-label--title {
+    font-size: 0.75rem;
+  }
+  .viz-3d-label--title small {
+    font-size: 0.6875rem;
+  }
+}

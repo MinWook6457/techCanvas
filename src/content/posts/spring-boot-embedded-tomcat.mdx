@@ -1,0 +1,87 @@
+---
+title: Spring Boot는 어떻게 Tomcat을 품는가
+description: Tomcat을 설치한 적이 없는데 java -jar 한 줄이면 웹 서버가 뜹니다. 누가 누구를 띄우는지, 예전 방식과 순서가 어떻게 뒤집혔는지를 기동 과정을 따라가며 봅니다.
+date: 2026-11-30T09:00:00+09:00
+category: spring
+visuals: [애니메이션, 인터랙티브]
+thumb: boot
+---
+
+import Figure from '@/components/Figure.astro';
+import BootStartup from '@/components/viz/spring/BootStartup';
+
+Spring으로 웹 개발을 시작하면 Tomcat이라는 이름을 계속 듣게 됩니다. 그런데 정작 Tomcat이 무엇을 하는지, Spring과 어떤 사이인지는 잘 보이지 않습니다. Spring Boot가 그것을 너무 잘 감춰 주기 때문입니다.
+
+먼저 역할부터 나눠 봅니다.
+
+- **Tomcat**은 네트워크를 다룹니다. 포트를 열고 연결을 받습니다. HTTP 글자를 읽어 요청 객체로 바꾸고 응답을 다시 글자로 내보냅니다. 이런 프로그램을 서블릿 컨테이너라고 부릅니다.
+- **Spring**은 그 요청으로 무엇을 할지를 다룹니다. 어느 컨트롤러가 받을지, 필요한 객체를 어떻게 만들어 이어 붙일지를 정합니다.
+
+둘은 **서블릿**이라는 약속으로 만납니다. Tomcat은 "요청이 오면 이 메서드를 부르겠다"고 약속하고 Spring은 그 메서드를 구현한 `DispatcherServlet` 하나를 내놓습니다. 이 글의 주제는 그 둘이 처음 만나는 순간, 그러니까 **서버가 켜지는 과정**입니다.
+
+<Figure caption="위쪽이 Tomcat을 따로 설치해 WAR를 올리는 방식, 아래쪽이 Spring Boot입니다. 두 줄에서 Tomcat과 Spring 컨텍스트의 순서가 서로 반대라는 점을 보세요.">
+  <BootStartup client:visible />
+</Figure>
+
+## 주인이 바뀌었다
+
+위아래 두 줄에 등장하는 것은 같습니다. JVM, Tomcat, Spring 컨텍스트. 달라진 것은 **누가 먼저 뜨고 누가 누구를 만드느냐**입니다.
+
+외장 Tomcat 방식에서는 Tomcat이 주인입니다. Tomcat이 먼저 실행되고 폴더를 뒤져 내 앱을 찾아낸 다음 내 앱에게 "이제 시작해"라고 알립니다. 내 앱은 Tomcat이 불러 줄 때까지 아무것도 하지 않습니다.
+
+Spring Boot에서는 내 앱이 주인입니다. 내 `main()`이 먼저 실행되고 Spring이 컨텍스트를 만들다가 필요한 시점에 Tomcat을 **객체로 만들어** 씁니다. Tomcat은 설치하는 프로그램에서 **가져다 쓰는 라이브러리**로 자리가 바뀌었습니다. 웹 스타터 의존성에 `spring-boot-starter-tomcat`이 들어 있어서 빌드할 때 Tomcat이 JAR 안에 함께 묶입니다.
+
+## 그래서 달라지는 것
+
+| | 외장 Tomcat에 WAR 배포 | Spring Boot 내장 Tomcat |
+| --- | --- | --- |
+| 배포하는 파일 | WAR | 실행 가능한 JAR |
+| 실행 방법 | Tomcat을 켜면 앱이 따라 뜬다 | `java -jar shop.jar` |
+| Tomcat 버전을 정하는 곳 | 서버에 설치된 것 | 앱의 의존성 |
+| Tomcat 하나에 올라가는 앱 | 여러 개 가능 | 하나 |
+| 포트, 스레드 수 설정 | Tomcat의 `server.xml` | 앱의 `application.yml` |
+
+네 번째 줄이 구조의 차이를 가장 잘 보여 줍니다. 외장 Tomcat은 여러 앱이 함께 타는 버스이고 내장 Tomcat은 앱마다 한 대씩 딸린 자가용입니다. 버스는 자원을 아끼지만 한 앱이 메모리를 다 쓰면 다른 앱도 함께 멈춥니다. 컨테이너에 앱을 하나씩 담아 배포하는 요즘 방식에는 자가용 쪽이 잘 맞습니다.
+
+다섯 번째 줄도 실무에서 자주 헷갈립니다. 내장 Tomcat에는 `server.xml`이 없습니다. 설정은 모두 앱 쪽에서 합니다.
+
+```yaml
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 200          # 요청을 처리하는 스레드의 최대 수
+    accept-count: 100   # 연결이 꽉 찼을 때 운영체제가 대신 줄 세워 주는 수
+    max-connections: 8192
+```
+
+위 숫자들은 모두 따로 적지 않았을 때의 기본값입니다. 이 값들이 무슨 일을 하는지는 [스레드 풀 글](/posts/tomcat-thread-pool/)에서 다룹니다.
+
+## 같은 앱을 외장 Tomcat에도 올리려면
+
+Spring Boot로 만든 앱을 기존 Tomcat 서버에 WAR로 올려야 하는 경우도 여전히 많습니다. 이때 앱에는 입구가 두 개 필요합니다. 내가 직접 실행할 때의 입구와, Tomcat이 불러 줄 때의 입구입니다.
+
+```java
+@SpringBootApplication
+public class ShopApplication extends SpringBootServletInitializer {
+
+    // 외장 Tomcat이 앱을 시작시킬 때 들어오는 입구
+    @Override
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
+        return builder.sources(ShopApplication.class);
+    }
+
+    // java -jar 로 직접 실행할 때의 입구
+    public static void main(String[] args) {
+        SpringApplication.run(ShopApplication.class, args);
+    }
+}
+```
+
+`SpringBootServletInitializer`가 그림 위쪽 줄의 세 번째 단계, "Tomcat이 Spring을 깨운다"에서 불리는 바로 그 클래스입니다. 이것을 빼먹으면 WAR는 정상적으로 배포되는데 Spring이 뜨지 않아서 모든 주소가 404를 돌려주는 이상한 상태가 됩니다.
+
+외장 Tomcat에 올릴 때는 버전도 맞춰야 합니다. Tomcat 10부터 서블릿 API의 패키지 이름이 `javax.servlet`에서 `jakarta.servlet`으로 바뀌었습니다. Spring Boot 3 이상은 `jakarta`를 쓰므로 Tomcat 10.1 이상이 필요하고 반대로 `javax`를 쓰는 오래된 앱은 Tomcat 9 이하에서만 돕니다.
+
+## 정리
+
+Spring Boot가 한 일은 Tomcat을 없앤 것이 아니라 **Tomcat의 자리를 옮긴 것**입니다. 포트를 열고 HTTP를 읽는 일은 여전히 Tomcat이 합니다. 그렇다면 요청 하나가 들어왔을 때 그 Tomcat 안에서는 어떤 일이 벌어질까요. [다음 글](/posts/tomcat-request-path/)에서 Tomcat의 안쪽으로 들어가 봅니다.

@@ -1,0 +1,35 @@
+---
+import PostThumb from './PostThumb.astro';
+import { categoryOf } from '../../lib/categories';
+import { formatDate } from '../../lib/format';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, description, date, category, visuals, thumb } = post.data;
+---
+
+<a class="post-card" href={`/posts/${post.id}/`}>
+  <div class="post-card__thumb">
+    <PostThumb kind={thumb} />
+  </div>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      <span>{categoryOf(category).name}</span>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    </div>
+    <h2>{title}</h2>
+    <p>{description}</p>
+    {
+      visuals.length > 0 && (
+        <div class="badges">
+          {visuals.map((v) => (
+            <span class="badge">{v}</span>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</a>

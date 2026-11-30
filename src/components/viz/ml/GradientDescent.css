@@ -1,0 +1,89 @@
+.gd-rate {
+  flex: 1;
+  min-width: 13rem;
+}
+
+.gd-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 1.75rem;
+  align-items: start;
+}
+
+.gd-status {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gd-verdict {
+  min-height: 5.6em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+}
+
+.gd-verdict[data-tone='good'] {
+  border-left-color: var(--good);
+}
+
+.gd-verdict[data-tone='warn'] {
+  border-left-color: var(--s4);
+}
+
+.gd-verdict[data-tone='bad'] {
+  border-left-color: var(--critical);
+}
+
+/* ---- 손실 곡선 ---- */
+.gd-chart {
+  width: 15rem;
+  margin: 0;
+}
+
+.gd-chart figcaption {
+  margin-bottom: 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.gd-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gd-chart__base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.gd-chart__ghost {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.gd-chart__line {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.gd-chart__dot {
+  fill: var(--s2);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+@media (max-width: 40rem) {
+  .gd-panel {
+    grid-template-columns: 1fr;
+  }
+  .gd-chart {
+    width: 100%;
+    max-width: 22rem;
+  }
+}
