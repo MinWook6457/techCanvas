@@ -48,6 +48,7 @@ export const SERIES: readonly Series[] = [
       'gradient-descent-in-3d',
       'how-llms-generate-text',
       'tokenization-bpe',
+      'context-window',
       'rag-and-embeddings',
       'how-ai-agents-use-tools',
       'why-gpus-for-ai',

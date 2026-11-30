@@ -1,0 +1,117 @@
+/* 컨텍스트 윈도우 그림 (ContextWindow.tsx) */
+
+.cw-size {
+  flex: 1 1 15rem;
+}
+
+.cw-size output {
+  min-width: 5.2rem;
+  text-align: right;
+}
+
+.cw-stage {
+  padding: 1.1rem;
+}
+
+.cw-label {
+  margin: 0 0 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.cw-label b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.cw-tape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 7.2rem;
+  align-content: flex-start;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-tape li {
+  display: grid;
+  place-items: center;
+  flex: none;
+  max-width: 100%;
+  height: 1.7rem;
+  border-radius: 5px;
+  background: var(--s1);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  transition:
+    background-color 240ms ease,
+    opacity 240ms ease;
+}
+
+.cw-tape li[data-who='model'] {
+  background: var(--s7);
+}
+
+.cw-tape li[data-first] {
+  outline: 2px solid var(--s2);
+  outline-offset: 1px;
+  font-family: var(--font-sans);
+}
+
+/* 이번 요청에 그대로 실리지 않는 메시지 */
+.cw-tape li[data-state='dropped'],
+.cw-tape li[data-state='summarized'],
+.cw-swatch-out {
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 4px, var(--surface-2) 4px 8px) !important;
+  color: var(--ink-3);
+}
+
+.cw-meter {
+  position: relative;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.cw-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 240ms ease;
+}
+
+.cw-meter i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+}
+
+.cw-note {
+  margin: 0.4rem 0 0.9rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.cw-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cw-step {
+  min-height: 6.4em;
+}
+
+.cw-panel small {
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
