@@ -11,6 +11,11 @@ export interface Series {
 
 export const SERIES: readonly Series[] = [
   {
+    id: 'kubernetes',
+    title: '쿠버네티스',
+    slugs: ['kubernetes-reconcile-loop', 'kubernetes-scheduler', 'kubernetes-service-ingress'],
+  },
+  {
     id: 'spring-tomcat',
     title: 'Spring·Tomcat',
     slugs: [

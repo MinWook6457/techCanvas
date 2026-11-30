@@ -17,6 +17,7 @@ const TAG_SLUGS: Record<string, string> = {
   배포: 'deploy',
   클라우드: 'cloud',
   컨테이너: 'container',
+  쿠버네티스: 'kubernetes',
   하드웨어: 'hardware',
   Git: 'git',
   '버전 관리': 'version-control',

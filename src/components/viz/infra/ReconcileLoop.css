@@ -1,0 +1,142 @@
+/* 조정 루프 시뮬레이션 (ReconcileLoop.tsx) */
+
+.rl-desired {
+  flex: 0 1 17rem;
+}
+
+.rl-hint {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.rl-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.8rem;
+  padding: 1.1rem;
+}
+
+.rl-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 13.5rem;
+  padding: 0.8rem 0.85rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.rl-node[data-off] {
+  border-style: dashed;
+  background: var(--surface-2);
+}
+
+.rl-node header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rl-node h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.rl-power {
+  height: 1.9rem;
+  font-size: 0.75rem;
+}
+
+.rl-status {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.rl-node[data-off] .rl-status {
+  color: var(--critical);
+}
+
+.rl-pods {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-pods button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid var(--s3);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--s3) 14%, var(--surface));
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.rl-pods button:hover {
+  border-color: var(--critical);
+}
+
+.rl-pods button span {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.rl-pods button[data-state='creating'] {
+  border-color: var(--s4);
+  border-style: dashed;
+  background: color-mix(in srgb, var(--s4) 14%, var(--surface));
+}
+
+.rl-pods button[data-state='lost'] {
+  border-color: var(--line-strong);
+  background: none;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.rl-empty {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.rl-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.rl-panel dd[data-short] {
+  color: var(--critical);
+}
+
+.rl-log {
+  display: grid;
+  gap: 0.2rem;
+  min-height: 7.2rem;
+  align-content: end;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.rl-log li[data-latest] {
+  color: var(--ink);
+}
