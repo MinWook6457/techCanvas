@@ -1,0 +1,336 @@
+.as-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+/* 조작부 이름이 두 줄로 꺾이지 않게 */
+.as-toolbar .viz-field {
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.as-toolbar .viz-range {
+  min-width: 4rem;
+}
+
+.as-toolbar .viz-field output {
+  min-width: 5.4em;
+  text-align: right;
+}
+
+/* ---- 무대: 위에 서버들, 아래에 시간 그래프 ---- */
+.as-stage {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.as-stage section {
+  min-width: 0;
+}
+
+.as-stage h4 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.as-stage h4 b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-spike {
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--s2) 16%, transparent);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.as-servers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-servers li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 3.4rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* 아직 쓰지 않는 자리 */
+.as-servers li[data-state='empty'] {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* 최대 대수 밖이라 쓸 수 없는 자리 */
+.as-servers li[data-state='blocked'] {
+  border-style: dashed;
+  border-color: var(--line);
+  background: transparent;
+  opacity: 0.5;
+}
+
+.as-servers__fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: color-mix(in srgb, var(--s1) 55%, transparent);
+  transition: height 200ms ease;
+}
+
+.as-servers li[data-tone='ok'] {
+  border-color: var(--s1);
+}
+
+.as-servers li[data-tone='hot'] {
+  border-color: var(--s4);
+}
+
+.as-servers li[data-tone='hot'] .as-servers__fill {
+  background: color-mix(in srgb, var(--s4) 60%, transparent);
+}
+
+.as-servers li[data-tone='full'] {
+  border-color: var(--critical);
+}
+
+.as-servers li[data-tone='full'] .as-servers__fill {
+  background: color-mix(in srgb, var(--critical) 50%, transparent);
+}
+
+.as-servers li[data-state='booting'] {
+  border-style: dashed;
+  border-color: var(--s7);
+}
+
+.as-servers li[data-state='booting'] .as-servers__fill {
+  background: color-mix(in srgb, var(--s7) 35%, transparent);
+  transition: none;
+}
+
+.as-servers li[data-state='draining'] {
+  border-style: dashed;
+  border-color: var(--ink-3);
+  opacity: 0.6;
+}
+
+.as-servers li[data-state='draining'] .as-servers__fill {
+  inset: 0 0 auto 0;
+  background: color-mix(in srgb, var(--neutral-fill) 35%, transparent);
+  transition: none;
+}
+
+.as-servers__label {
+  position: relative;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.as-servers li:not([data-state='running']) .as-servers__label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+}
+
+/* ---- 시간 그래프 ---- */
+.as-chart {
+  position: relative;
+}
+
+.as-stage .as-chart svg {
+  height: 120px;
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  overflow: visible;
+}
+
+.as-chart path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.as-chart__cap {
+  stroke: var(--s1);
+}
+
+.as-chart__load {
+  stroke: var(--s2);
+}
+
+.as-chart__lack {
+  fill: color-mix(in srgb, var(--critical) 32%, transparent);
+}
+
+.as-chart__top {
+  position: absolute;
+  top: 0;
+  left: 0.4rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.as-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.2rem;
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+}
+
+.as-legend {
+  margin-top: 0.5rem;
+}
+
+/* ---- 아래 패널 ---- */
+.as-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.as-cpu__row {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) 2.8em;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.as-cpu__row + .as-cpu__row {
+  margin-top: 0.3rem;
+}
+
+.as-cpu__row b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-cpu__track {
+  position: relative;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--surface-2);
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+
+.as-cpu__bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  transition: width 200ms ease;
+}
+
+.as-cpu__bar[data-kind='real'] {
+  background: var(--s1);
+}
+
+.as-cpu__bar[data-kind='seen'] {
+  background: var(--neutral-fill);
+}
+
+/* 목표 CPU 를 가리키는 세로선 */
+.as-cpu__target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.as-cpu__note {
+  margin: 0.4rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.as-decision {
+  min-height: 5.6em;
+}
+
+.as-decision__formula {
+  margin: 0 0 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.as-decision__formula code {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  font-weight: 600;
+}
+
+.as-panel .viz-readout dd[data-bad] {
+  color: var(--critical);
+}
+
+.as-verdict {
+  min-height: 5.4em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+}
+
+.as-verdict[data-tone='good'] {
+  border-left-color: var(--good);
+}
+
+.as-verdict[data-tone='warn'] {
+  border-left-color: var(--s4);
+}
+
+.as-verdict[data-tone='bad'] {
+  border-left-color: var(--critical);
+}
+
+.as-buttons {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 34rem) {
+  .as-stage {
+    padding: 1rem 0.9rem 1.1rem;
+  }
+  .as-cpu__row {
+    grid-template-columns: 1fr 2.8em;
+    gap: 0.15rem 0.7rem;
+  }
+  /* 좁은 화면에서는 이름을 막대 위 한 줄로 올린다 */
+  .as-cpu__row > span:first-child {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-servers__fill,
+  .as-cpu__bar {
+    transition: none;
+  }
+}

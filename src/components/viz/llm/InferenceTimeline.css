@@ -1,0 +1,274 @@
+.it-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+/* 조작부 이름이 두 줄로 꺾이지 않게 */
+.it-toolbar .viz-field {
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.it-toolbar .viz-range {
+  min-width: 4rem;
+}
+
+.it-toolbar .viz-field output {
+  min-width: 3.6em;
+  text-align: right;
+}
+
+.it-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.it-check input {
+  accent-color: var(--accent);
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+/* ---- 무대: 위에 시간표, 아래에 사용자 화면 ---- */
+.it-stage {
+  display: grid;
+  gap: 1.2rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.it-stage section {
+  min-width: 0;
+}
+
+.it-stage h4 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.it-stage h4 b {
+  margin-left: 0.3rem;
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.it-speed {
+  margin-left: 0.4rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.it-bar {
+  position: relative;
+  /* 아래쪽에 "첫 글자를 보는 때" 표시가 들어갈 자리 */
+  padding-bottom: 1.9rem;
+}
+
+.it-bar__track {
+  display: flex;
+  height: 26px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.it-bar__track span {
+  flex: 0 0 0;
+  min-width: 3px;
+  transition: flex-grow 240ms ease;
+}
+
+.it-bar__track span[data-kind='queue'] {
+  background: var(--neutral-fill);
+}
+
+.it-bar__track span[data-kind='read'] {
+  background: var(--s7);
+}
+
+.it-bar__track span[data-kind='generate'] {
+  background: var(--s1);
+}
+
+/* 지금 시각을 가리키는 세로선 */
+.it-bar__head {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 34px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+/* 사용자가 첫 글자를 보는 때 */
+.it-bar__seen {
+  position: absolute;
+  top: 26px;
+  width: 0;
+  height: 1.9rem;
+  border-left: 2px dashed var(--s2);
+  margin-left: -1px;
+  transition: left 240ms ease;
+}
+
+.it-bar__seen span {
+  position: absolute;
+  bottom: 0;
+  left: 0.35rem;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 표시가 오른쪽 절반에 있으면 글자를 선의 왼쪽에 둔다 (화면 밖으로 나가지 않게) */
+.it-bar__seen[data-side='left'] span {
+  left: auto;
+  right: 0.45rem;
+}
+
+.it-bar__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.15rem 0 0.5rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.it-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 8.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.it-screen[data-empty] {
+  justify-content: center;
+  align-items: center;
+  background: var(--surface-2);
+}
+
+.it-screen__text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.it-screen__caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+}
+
+.it-screen__wait {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.it-screen__wait span {
+  display: none;
+  gap: 3px;
+}
+
+.it-screen__wait[data-active] span {
+  display: inline-flex;
+}
+
+.it-screen__wait i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: it-blink 1.2s infinite ease-in-out;
+}
+
+.it-screen__wait i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.it-screen__wait i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes it-blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---- 아래 패널 ---- */
+.it-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.it-panel .viz-readout dd[data-bad] {
+  color: var(--critical);
+}
+
+.it-formula {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.it-formula code {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  font-weight: 600;
+}
+
+.it-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.it-buttons {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 34rem) {
+  .it-stage {
+    padding: 1rem 0.9rem 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .it-bar__track span,
+  .it-bar__seen {
+    transition: none;
+  }
+  .it-screen__wait i {
+    animation: none;
+  }
+}

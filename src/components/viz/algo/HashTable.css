@@ -1,0 +1,221 @@
+.ht-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ht-input {
+  width: 8.5rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.ht-input::placeholder {
+  color: var(--ink-3);
+}
+
+.ht-stage {
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+/* ---- 해시 계산식 ---- */
+.ht-formula {
+  min-height: 3.2em;
+  margin: 0 0 0.8rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.ht-formula b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.ht-formula__arrow {
+  margin: 0 0.5em;
+  color: var(--ink-3);
+}
+
+/* ---- 버킷 ---- */
+.ht-buckets {
+  display: grid;
+  gap: 5px 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 버킷이 16개가 되면 넓은 화면에서는 0~7, 8~15 두 줄로 세운다.
+   8개일 때 k번 버킷에 있던 키는 16개가 되면 k번 아니면 k+8번으로만 가므로, 같은 높이의 좌우 칸으로 갈라진다. */
+@media (min-width: 44rem) {
+  .ht-buckets[data-wide] {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.ht-bucket {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 2.3rem;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  animation: ht-in 320ms ease both;
+  transition: border-color 200ms ease;
+}
+
+.ht-bucket[data-on] {
+  border-color: var(--s2);
+  box-shadow: inset 0 0 0 1px var(--s2);
+}
+
+.ht-bucket__no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ht-bucket[data-on] .ht-bucket__no {
+  background: var(--s2);
+  color: #fff;
+}
+
+.ht-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 0;
+  min-width: 0;
+}
+
+.ht-empty {
+  padding-left: 0.2rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  line-height: 1.75rem;
+}
+
+.ht-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ht-arrow {
+  margin: 0 0.3rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.ht-chip {
+  appearance: none;
+  height: 1.75rem;
+  padding: 0 0.55rem;
+  border: 1.5px solid var(--s1);
+  border-radius: 7px;
+  background: var(--accent-wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: ht-in 320ms ease both;
+}
+
+.ht-chip:hover {
+  border-color: var(--ink-2);
+}
+
+/* 방금 들어온 키 */
+.ht-chip[data-state='new'] {
+  border-color: var(--s2);
+  background: var(--s2);
+  color: #fff;
+  animation: ht-drop 420ms cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+/* 찾는 동안 비교하고 지나간 키 */
+.ht-chip[data-state='seen'] {
+  border-color: var(--s2);
+  border-style: dashed;
+  background: var(--surface);
+}
+
+/* 찾은 키 */
+.ht-chip[data-state='hit'] {
+  border-color: var(--s3);
+  background: var(--s3);
+  color: #fff;
+}
+
+@keyframes ht-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ht-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht-bucket,
+  .ht-chip,
+  .ht-chip[data-state='new'] {
+    animation: none;
+  }
+}
+
+/* ---- 아래 패널 ---- */
+.ht-panel {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ht-panel dd[data-over] {
+  color: var(--critical);
+}
+
+.ht-note {
+  min-height: 4.8em;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink);
+}
