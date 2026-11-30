@@ -1,0 +1,125 @@
+/* 로드 밸런서 시뮬레이션 (LoadBalancerSim.tsx) */
+
+.lb-toolbar {
+  gap: 0.5rem 1.5rem;
+}
+
+.lb-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.lb-check input {
+  accent-color: var(--accent);
+}
+
+.lb-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 1px;
+  background-color: var(--line);
+}
+
+.lb-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem 1.1rem;
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.lb-pool h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lb-rule {
+  margin: 0;
+  min-height: 2.9em;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.lb-servers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-servers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 0.2rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.lb-servers li[data-down] {
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+/* 처리 중인 요청을 아래에서부터 쌓는다 */
+.lb-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 100%;
+  height: 5.4rem;
+  padding: 0 0.3rem;
+}
+
+.lb-stack i {
+  flex: none;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--s1);
+}
+
+.lb-stack i[data-slow] {
+  background: var(--s2);
+}
+
+.lb-servers b {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-name {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.lb-total {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-readout {
+  gap: 0.4rem 1.1rem;
+}
+
+.lb-readout dd {
+  font-size: 0.9375rem;
+}
+
+.lb-bad {
+  color: var(--critical) !important;
+}
