@@ -1,0 +1,152 @@
+/* 서비스 시뮬레이션 (ServiceSim.tsx) */
+
+.sv-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.9rem;
+  padding: 1.1rem;
+  align-items: start;
+}
+
+.sv-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 0.85rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  transition:
+    border-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.sv-box h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.sv-box p {
+  margin: 0;
+}
+
+.sv-label,
+.sv-note {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.sv-addr {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.sv-last {
+  min-height: 1.4em;
+  margin-top: 0.3rem !important;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--good);
+}
+
+.sv-last[data-ok='false'] {
+  color: var(--critical);
+}
+
+.sv-client[data-fail] {
+  border-color: var(--critical);
+}
+
+.sv-service[data-off] {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.sv-endpoints {
+  display: grid;
+  gap: 3px;
+  min-height: 4.9rem;
+  align-content: start;
+  margin: 0.1rem 0 0.2rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.sv-endpoints li {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sv-endpoints li[data-hit] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+
+.sv-endpoints .sv-none {
+  border-style: dashed;
+  color: var(--critical);
+  font-family: var(--font-sans);
+}
+
+.sv-pods {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sv-pod {
+  border-color: var(--s3);
+}
+
+.sv-pod[data-ready='false'] {
+  border-color: var(--s4);
+  border-style: dashed;
+}
+
+.sv-pod[data-hit] {
+  background: color-mix(in srgb, var(--s3) 14%, var(--surface));
+}
+
+.sv-pod .viz-btn {
+  align-self: flex-start;
+  height: 1.9rem;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.sv-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.sv-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sv-history li {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--s1);
+}
+
+.sv-history li[data-fail] {
+  background: var(--critical);
+}
+
+.sv-panel dd[data-bad] {
+  color: var(--critical);
+}
