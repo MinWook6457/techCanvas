@@ -34,6 +34,7 @@ export const SERIES: readonly Series[] = [
       'tls-handshake',
       'how-cdn-works',
       'building-network',
+      'vpc-and-subnets',
     ],
   },
   {

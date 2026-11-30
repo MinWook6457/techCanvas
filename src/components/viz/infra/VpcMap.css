@@ -1,0 +1,144 @@
+/* VPC 단면도 (VpcMap.tsx) */
+
+.vp-svg {
+  min-width: 640px;
+  font-family: var(--font-sans);
+}
+
+.vp-vpc {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+}
+
+.vp-caption,
+.vp-subnet__cidr {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.vp-subnet__cidr {
+  font-family: var(--font-mono);
+}
+
+.vp-subnet {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.vp-subnet[data-kind='public'] {
+  fill: color-mix(in srgb, var(--s3) 9%, var(--surface));
+}
+
+.vp-subnet[data-kind='private'] {
+  fill: var(--surface-2);
+}
+
+.vp-subnet__name {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.vp-wire {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vp-live {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 9 9;
+  animation: vp-flow 0.9s linear infinite;
+}
+
+.vp-live[data-reverse] {
+  stroke: var(--s3);
+  animation-direction: reverse;
+}
+
+.vp-live[data-blocked] {
+  stroke: var(--critical);
+}
+
+@keyframes vp-flow {
+  from {
+    stroke-dashoffset: 18;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.vp-stop circle {
+  fill: var(--critical);
+}
+
+.vp-stop path {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.vp-box rect,
+.vp-box ellipse {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 240ms ease,
+    stroke 240ms ease;
+}
+
+.vp-box text {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.vp-box[data-quiet] rect {
+  stroke: var(--line);
+}
+
+.vp-box[data-quiet] text {
+  fill: var(--ink-3);
+  font-weight: 500;
+}
+
+.vp-box[data-active] rect,
+.vp-box[data-active] ellipse {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.vp-box[data-active] text {
+  fill: var(--accent-ink);
+}
+
+.vp-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.vp-readout dd {
+  font-size: 0.875rem;
+}
+
+.vp-readout dd[data-blocked] {
+  color: var(--critical);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-live {
+    animation: none;
+  }
+}
