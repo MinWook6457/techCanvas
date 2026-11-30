@@ -39,7 +39,7 @@ export const SERIES: readonly Series[] = [
   {
     id: 'deploy-ops',
     title: '배포와 운영',
-    slugs: ['jenkins-ci-cd-pipeline', 'zero-downtime-deployment', 'load-balancer-algorithms', 'cloud-autoscaling'],
+    slugs: ['jenkins-ci-cd-pipeline', 'zero-downtime-deployment', 'load-balancer-algorithms', 'cloud-autoscaling', 'serverless-cold-start'],
   },
   {
     id: 'ai',

@@ -1,0 +1,125 @@
+/* 콜드 스타트 시뮬레이션 (ColdStartSim.tsx) */
+
+.cs-toolbar .viz-field {
+  flex: 1 1 15rem;
+}
+
+.cs-toolbar output {
+  min-width: 3.6rem;
+  text-align: right;
+}
+
+.cs-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+
+.cs-check input {
+  accent-color: var(--accent);
+}
+
+.cs-stage {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.1rem;
+}
+
+.cs-stage h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.cs-stage h4 b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.cs-stage small,
+.viz.cs .viz-readout small {
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.cs-instances {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-instances li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 4.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.cs-instances b {
+  color: var(--ink);
+  font-size: 0.8438rem;
+}
+
+.cs-instances i {
+  font-style: normal;
+  font-size: 0.6875rem;
+  color: var(--accent-ink);
+}
+
+.cs-instances li[data-state='empty'] {
+  border-style: dashed;
+  border-color: var(--line);
+  background: none;
+}
+
+.cs-instances li[data-state='used'] {
+  border-color: var(--s1);
+  background: color-mix(in srgb, var(--s1) 14%, var(--surface));
+}
+
+.cs-instances li[data-state='born'] {
+  border-color: var(--s2);
+  background: color-mix(in srgb, var(--s2) 18%, var(--surface));
+}
+
+.cs-instances li[data-pinned] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.cs-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 14px;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-history li {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--s1);
+}
+
+.cs-history li[data-cold] {
+  background: var(--s2);
+}
