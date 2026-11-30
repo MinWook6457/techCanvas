@@ -1,0 +1,152 @@
+/* 건물 단면도 (BuildingNetwork.tsx) */
+
+.bn-svg {
+  min-width: 640px;
+  font-family: var(--font-sans);
+}
+
+.bn-ground {
+  fill: var(--surface-2);
+  opacity: 0.7;
+}
+
+.bn-groundline {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.bn-building {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.bn-roof {
+  stroke: var(--ink-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bn-riser {
+  fill: var(--surface-2);
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+
+.bn-floorline {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.bn-floor {
+  fill: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bn-floor--sub,
+.bn-caption,
+.bn-room {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 선: 깔려 있는 케이블 */
+.bn-wire {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 240ms ease;
+}
+
+.bn-wire[data-kind='radio'] {
+  stroke-dasharray: 2 6;
+}
+
+.bn-wire[data-visited] {
+  stroke: var(--ink-3);
+}
+
+.bn-wire--quiet {
+  stroke: var(--line);
+}
+
+/* 선: 지금 패킷이 지나가는 구간 */
+.bn-live {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 9 9;
+  animation: bn-flow 0.9s linear infinite;
+}
+
+.bn-live[data-reverse] {
+  stroke: var(--s3);
+  animation-direction: reverse;
+}
+
+@keyframes bn-flow {
+  from {
+    stroke-dashoffset: 18;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 장비 */
+.bn-box rect,
+.bn-box ellipse {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 240ms ease,
+    stroke 240ms ease;
+}
+
+.bn-box text {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.bn-box[data-quiet] rect {
+  stroke: var(--line);
+}
+
+.bn-box[data-quiet] text {
+  fill: var(--ink-3);
+  font-weight: 500;
+}
+
+.bn-box[data-active] rect,
+.bn-box[data-active] ellipse {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.bn-box[data-active] text {
+  fill: var(--accent-ink);
+}
+
+.bn-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.bn-readout dd {
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-live {
+    animation: none;
+  }
+}
