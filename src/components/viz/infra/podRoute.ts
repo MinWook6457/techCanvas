@@ -22,6 +22,8 @@ export interface NodeInfo {
   label: string;
   ip: string;
   podCidr: string;
+  flannelVtepIp: string;
+  calicoBlock: string;
   /** 예시 파드 게이트웨이 주소 */
   gateway: string;
   pods: [PodInfo, PodInfo];
@@ -46,6 +48,7 @@ interface PluginInfo {
   overlayDescription: string;
   directName: string;
   directDescription: string;
+  routeLabel: Record<Mode, string>;
 }
 
 export const PLUGIN_INFO: Record<Plugin, PluginInfo> = {
@@ -58,6 +61,7 @@ export const PLUGIN_INFO: Record<Plugin, PluginInfo> = {
     overlayDescription: 'Flannel의 VXLAN 장치가 바깥에 노드 주소를 붙입니다.',
     directName: 'host-gw',
     directDescription: 'Flannel의 host-gw는 노드 사이에 직접 경로를 등록합니다. 노드끼리 같은 네트워크에서 바로 닿아야 합니다.',
+    routeLabel: { overlay: 'Linux 라우팅 표', direct: 'Linux 라우팅 표' },
   },
   calico: {
     localName: 'Calico',
@@ -68,6 +72,7 @@ export const PLUGIN_INFO: Record<Plugin, PluginInfo> = {
     overlayDescription: 'Calico의 VXLAN 장치가 바깥에 노드 주소를 붙입니다.',
     directName: 'BGP 경로',
     directDescription: 'Calico는 BGP로 파드 대역의 경로를 노드와 네트워크에 알릴 수 있습니다.',
+    routeLabel: { overlay: 'Felix 설치 경로', direct: 'BGP 경로' },
   },
   cilium: {
     localName: 'eBPF',
@@ -78,6 +83,7 @@ export const PLUGIN_INFO: Record<Plugin, PluginInfo> = {
     overlayDescription: 'Cilium의 VXLAN 장치가 바깥에 노드 주소를 붙입니다.',
     directName: 'native routing',
     directDescription: 'Cilium의 native routing은 노드 사이 네트워크가 파드 대역의 경로를 알 수 있도록 설정해야 합니다.',
+    routeLabel: { overlay: 'eBPF 맵', direct: 'Linux 라우팅 표' },
   },
 };
 
@@ -87,6 +93,8 @@ export const NODES: Record<NodeId, NodeInfo> = {
     label: '노드 A',
     ip: '192.168.0.11',
     podCidr: '10.244.1.0/24',
+    flannelVtepIp: '10.244.1.0',
+    calicoBlock: '10.244.1.0/26',
     gateway: '10.244.1.1',
     pods: [
       { name: 'web-1', ip: '10.244.1.2' },
@@ -98,6 +106,8 @@ export const NODES: Record<NodeId, NodeInfo> = {
     label: '노드 B',
     ip: '192.168.0.12',
     podCidr: '10.244.2.0/24',
+    flannelVtepIp: '10.244.2.0',
+    calicoBlock: '10.244.2.0/26',
     gateway: '10.244.2.1',
     pods: [
       { name: 'api-1', ip: '10.244.2.2' },
@@ -172,9 +182,23 @@ export interface Stage {
   table?: RouteTable;
 }
 
-function podTable(node: NodeInfo, hit: number): RouteTable {
+function podTable(node: NodeInfo, plugin: Plugin, hit: number): RouteTable {
+  if (plugin === 'calico') {
+    return {
+      owner: `${SENDER.name} · Calico 파드 쪽 경로`,
+      rows: [`${node.calicoBlock} dev eth0`, '다른 대역 → 호스트 쪽 cali veth'],
+      hit,
+    };
+  }
+  if (plugin === 'cilium') {
+    return {
+      owner: `${SENDER.name} · Cilium endpoint 경로`,
+      rows: [`${SENDER.ip} → 로컬 endpoint`, '다른 파드 대역 → 노드 네트워크로 전달'],
+      hit,
+    };
+  }
   return {
-    owner: `${SENDER.name} 안의 라우팅 표`,
+    owner: `${SENDER.name} · Flannel 파드 라우팅 표`,
     rows: [`${node.podCidr} dev eth0`, `default via ${node.gateway} dev eth0`],
     hit,
   };
@@ -183,17 +207,47 @@ function podTable(node: NodeInfo, hit: number): RouteTable {
 function nodeTable(node: NodeInfo, mode: Mode, plugin: Plugin, hit: number): RouteTable {
   const other = node.id === 'A' ? NODES.B : NODES.A;
   const info = PLUGIN_INFO[plugin];
-  const local =
-    plugin === 'flannel'
-      ? `${node.podCidr} dev cni0`
-      : `${node.podCidr} → ${info.localName} (${info.localDescription})`;
-  const remote =
-    mode === 'overlay'
-      ? `${other.podCidr} → ${info.tunnelDevice}`
-      : `${other.podCidr} → ${other.ip} (${info.directName})`;
+  const localPod = node.pods[0];
+  const remotePod = other.pods[0];
+  let owner: string;
+  let rows: string[];
+
+  if (plugin === 'flannel') {
+    owner = 'Linux 라우팅 표 · Flannel';
+    rows = [
+      `${node.podCidr} dev cni0`,
+      mode === 'overlay'
+        ? `${other.podCidr} via ${other.flannelVtepIp} dev flannel.1 onlink`
+        : `${other.podCidr} via ${other.ip} dev eth0`,
+    ];
+  } else if (plugin === 'calico') {
+    owner =
+      mode === 'overlay'
+        ? 'Linux 라우팅 표 · Felix가 설치한 VXLAN 경로'
+        : 'Linux 라우팅 표 · BGP/BIRD가 배포한 경로';
+    rows = [
+      `${localPod.ip}/32 dev cali<endpoint>`,
+      mode === 'overlay'
+        ? `${other.calicoBlock} → 원격 VTEP via vxlan.calico`
+        : `${remotePod.ip}/32 via ${other.ip} dev eth0 proto bird`,
+    ];
+  } else if (mode === 'overlay') {
+    owner = 'Cilium eBPF 맵 · Linux 라우팅 표와 별도';
+    rows = [
+      `${localPod.ip} → 로컬 endpoint`,
+      `${remotePod.ip} → 노드 ${other.ip} → VXLAN/UDP ${info.tunnelPort}`,
+    ];
+  } else {
+    owner = 'Linux 라우팅 표 · Cilium native routing';
+    rows = [
+      `${localPod.ip} → 로컬 endpoint (eBPF)`,
+      `${other.podCidr} via ${other.ip} dev eth0`,
+    ];
+  }
+
   return {
-    owner: `${node.label}에서 갈 길 (간단히 표시)`,
-    rows: [local, remote],
+    owner: `${node.label} · ${owner}`,
+    rows,
     hit,
   };
 }
@@ -213,7 +267,7 @@ export function buildStages(target: Target, mode: Mode, plugin: Plugin): Stage[]
         chip: '파드의 라우팅 표',
         title: `${SENDER.name}이 ${dst.name}에게 보낸다`,
         body: `받는 주소(${dst.ip})는 ${SENDER.name} 자신의 서브넷 ${A.podCidr} 안에 있습니다. 게이트웨이를 거칠 필요 없이 같은 망의 이웃에게 바로 보내면 됩니다. 파드는 상대의 MAC 주소를 ARP로 물어 이더넷 헤더에 적고 자기 eth0으로 내보냅니다.`,
-        table: podTable(A, 0),
+        table: podTable(A, plugin, 0),
       },
       {
         path: ['A.veth1'],
@@ -253,6 +307,30 @@ export function buildStages(target: Target, mode: Mode, plugin: Plugin): Stage[]
   }
 
   const overlay = mode === 'overlay';
+  const routeTitle =
+    plugin === 'flannel'
+      ? overlay
+        ? 'Flannel의 Linux 라우트가 VXLAN 장치로 보낸다'
+        : 'Flannel의 Linux 라우트가 노드 B를 다음 홉으로 고른다'
+      : plugin === 'calico'
+        ? overlay
+          ? 'Felix가 설치한 VXLAN 경로를 고른다'
+          : 'BGP가 배포한 경로를 고른다'
+        : overlay
+          ? 'eBPF 맵에서 목적지 노드와 터널을 찾는다'
+          : 'eBPF가 패킷을 Linux 라우팅으로 넘긴다';
+  const routeBody =
+    plugin === 'flannel'
+      ? overlay
+        ? `노드 A의 Linux 라우팅 표에는 ${B.podCidr}를 flannel.1로 보내라는 경로가 있습니다. 다음 홉은 노드 B의 Flannel VTEP 주소 ${B.flannelVtepIp}입니다.`
+        : `host-gw는 Linux 라우팅 표에 ${B.podCidr}의 다음 홉으로 노드 B(${B.ip})를 넣습니다. 바깥 네트워크에서도 노드 B에 직접 닿아야 합니다.`
+      : plugin === 'calico'
+        ? overlay
+          ? `Felix가 원격 Calico 블록 ${B.calicoBlock}을 vxlan.calico의 VTEP 경로로 설치합니다. 이 VXLAN 경로는 기본적으로 BGP가 아니라 Felix가 관리합니다.`
+          : `BGP 라우터(BIRD)가 원격 workload 주소 ${RECEIVER.other.ip}의 경로를 노드 B(${B.ip})를 다음 홉으로 하여 Linux 라우팅 표에 배포합니다.`
+        : overlay
+          ? `Cilium은 Linux 라우팅 표 한 줄 대신 eBPF 맵을 사용합니다. 목적지 파드 ${RECEIVER.other.ip}에서 노드 B(${B.ip})를 찾고, 터널 맵에서 VXLAN 목적지를 확인합니다.`
+          : `Cilium eBPF가 원격 파드 대역을 Linux 커널의 라우팅 계층으로 넘깁니다. 이 예에서는 ${B.podCidr} 경로가 노드 B(${B.ip})를 가리킵니다.`;
   const start: Stage[] = [
     {
       path: ['A.pod1'],
@@ -261,7 +339,7 @@ export function buildStages(target: Target, mode: Mode, plugin: Plugin): Stage[]
       chip: '파드의 라우팅 표',
       title: `${SENDER.name}이 ${dst.name}에게 보낸다`,
       body: `받는 주소(${dst.ip})는 ${SENDER.name}의 서브넷 ${A.podCidr} 밖입니다. 그래서 파드는 기본 경로를 따라 노드의 네트워크 장치에 패킷을 넘깁니다.`,
-      table: podTable(A, 1),
+      table: podTable(A, plugin, 1),
     },
     {
       path: ['A.veth1'],
@@ -293,13 +371,9 @@ export function buildStages(target: Target, mode: Mode, plugin: Plugin): Stage[]
       path: ['A.rt'],
       lit: ['A.rt'],
       wrapped: false,
-      chip: '노드 A에서 길 찾기',
-      title: overlay
-      ? `라우팅 표가 ${pluginInfo.tunnelDevice} 장치를 가리킨다`
-      : '노드 A에서 직접 보낼 길을 찾는다',
-      body: overlay
-        ? `${dst.ip}는 ${B.podCidr}에 속합니다. 노드 A는 이 대역의 패킷을 ${pluginInfo.tunnelDevice} 장치로 보냅니다. 이 장치가 노드 B의 주소를 사용해 패킷을 전달합니다.`
-        : `${dst.ip}는 ${B.podCidr}에 속합니다. 노드는 ${pluginInfo.directName} 경로를 따라 패킷을 노드 B(${B.ip})로 보냅니다. ${pluginInfo.directDescription}`,
+      chip: pluginInfo.routeLabel[mode],
+      title: routeTitle,
+      body: routeBody,
       table: nodeTable(A, mode, plugin, 1),
     },
   ];

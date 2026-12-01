@@ -240,7 +240,7 @@ export default function PodNetworkPath({ target: initialTarget = 'same', mode: i
                   {node.label}
                 </text>
                 <text className="pn-detail" x={nx + NODE_W - 14} y={NODE_Y + 22} textAnchor="end">
-                  파드 주소 대역 · {node.podCidr}
+                  {plugin === 'calico' ? `IPPool block ${node.calicoBlock}` : `podCIDR ${node.podCidr}`}
                 </text>
               </g>
             );
@@ -294,10 +294,10 @@ export default function PodNetworkPath({ target: initialTarget = 'same', mode: i
                 <g className="pn-box" data-state={state(`${id}.rt`)}>
                   <rect x={nx + 16} y={BOX_Y} width={150} height={BOX_H} rx="10" />
                   <text className="pn-name" x={nx + 91} y={BOX_Y + 23} textAnchor="middle">
-                    길 찾기
+                    경로 선택
                   </text>
                   <text className="pn-detail" x={nx + 91} y={BOX_Y + 42} textAnchor="middle">
-                    라우팅 표
+                    {pluginInfo.routeLabel[mode]}
                   </text>
                 </g>
 
@@ -338,21 +338,21 @@ export default function PodNetworkPath({ target: initialTarget = 'same', mode: i
         </div>
         <p className="viz-step__body">{stage.body}</p>
 
-        <details className="pn-advanced">
-          <summary>IP 주소와 헤더 자세히 보기</summary>
-          {stage.table && (
-            <div className="pn-table">
-              <p className="pn-table__owner">{stage.table.owner}</p>
-              <ol>
-                {stage.table.rows.map((row, i) => (
-                  <li key={row} data-hit={i === stage.table!.hit || undefined}>
-                    <code>{row}</code>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+        {stage.table && (
+          <div className="pn-table">
+            <p className="pn-table__owner">{stage.table.owner}</p>
+            <ol>
+              {stage.table.rows.map((row, i) => (
+                <li key={row} data-hit={i === stage.table!.hit || undefined}>
+                  <code>{row}</code>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
+        <details className="pn-advanced">
+          <summary>패킷 헤더와 MTU 자세히 보기</summary>
           <ol className="pn-packet" aria-label="지금 패킷의 헤더. 바깥쪽부터">
             {outer.map((h) => (
               <li key={h.name} data-layer="outer">
