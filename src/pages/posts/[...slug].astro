@@ -48,7 +48,7 @@ const minutes = readingMinutes(post.body);
       <span class="eyebrow">
         <a href={categoryUrl(category)}>{categoryOf(category).name}</a>
         · <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        · <span>읽는 데 {minutes}분</span>
+        · <span>{minutes}분 분량</span>
       </span>
       <h1>{title}</h1>
       <p class="lede">{description}</p>

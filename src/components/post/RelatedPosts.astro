@@ -28,7 +28,7 @@ const { posts } = Astro.props;
               <div class="post-card__body">
                 <div class="post-card__meta">
                   <span>{categoryOf(post.data.category).name}</span>
-                  <span>{readingMinutes(post.body)}분</span>
+                  <span>{readingMinutes(post.body)}분 분량</span>
                 </div>
                 <h3>{post.data.title}</h3>
                 <p>{post.data.description}</p>
