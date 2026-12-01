@@ -1,0 +1,260 @@
+.pn-svg {
+  min-width: 620px;
+}
+
+/* ---- 노드와 장치 ---- */
+.pn-node {
+  fill: var(--surface-2);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.pn-svg .pn-name {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 720;
+  fill: var(--ink-2);
+}
+
+.pn-svg .pn-detail {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-3);
+}
+
+.pn-svg .pn-small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.pn-box rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 260ms ease,
+    stroke-width 260ms ease,
+    fill 260ms ease,
+    opacity 260ms ease;
+}
+
+.pn-veth {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  transition: stroke 260ms ease;
+}
+
+/* 보내는 파드와 받는 파드 */
+.pn-box[data-role] rect {
+  stroke-width: 2;
+  stroke: var(--ink-3);
+}
+
+.pn-box[data-state='seen'] rect {
+  stroke: var(--s3);
+  stroke-width: 2;
+}
+
+.pn-box[data-state='seen'] .pn-veth,
+.pn-box[data-state='now'] .pn-veth {
+  stroke: var(--s3);
+  stroke-dasharray: none;
+}
+
+.pn-box[data-state='now'] rect {
+  stroke: var(--s3);
+  stroke-width: 3;
+  fill: color-mix(in srgb, var(--s3) 12%, var(--surface));
+}
+
+.pn-box[data-state='now'] .pn-name,
+.pn-box[data-state='seen'] .pn-name {
+  fill: var(--ink);
+}
+
+.pn-box[data-state='now'] .pn-detail,
+.pn-box[data-state='now'] .pn-small {
+  fill: var(--ink-2);
+}
+
+/* 직접 라우팅에서는 VXLAN 장치가 없다 */
+.pn-box[data-off] rect {
+  stroke-dasharray: 5 4;
+  opacity: 0.55;
+}
+
+.pn-box[data-off] .pn-name,
+.pn-box[data-off] .pn-detail {
+  opacity: 0.6;
+}
+
+.pn-wire-line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+/* ---- 지나온 길과 패킷 ---- */
+.pn-trail {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+.pn-trail--now {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pn-draw 700ms ease-in-out forwards;
+}
+
+@keyframes pn-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pn-token__inner {
+  fill: var(--s1);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* 감싼 동안에는 바깥 헤더를 주황 고리로 */
+.pn-token__outer {
+  fill: var(--surface);
+  stroke: var(--s2);
+  stroke-width: 4;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.pn-token[data-wrapped] .pn-token__outer {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-trail--now {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- 라우팅 표 ---- */
+.pn-table {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.pn-table__owner {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.pn-table ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-table li {
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  color: var(--ink-3);
+}
+
+.pn-table li code {
+  font-size: 0.8125rem;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.pn-table li[data-hit] {
+  background: color-mix(in srgb, var(--s3) 16%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pn-table li[data-hit]::after {
+  content: '  ← 이 줄';
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+/* ---- 패킷 헤더 ---- */
+.pn-packet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-packet li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.pn-packet li[data-layer='outer'] {
+  border-color: var(--s2);
+  background: color-mix(in srgb, var(--s2) 10%, var(--surface));
+}
+
+.pn-packet li[data-layer='inner'] {
+  border-color: var(--s1);
+  background: color-mix(in srgb, var(--s1) 10%, var(--surface));
+}
+
+.pn-packet li[data-layer='data'] {
+  border-style: dashed;
+  justify-content: center;
+  color: var(--ink-3);
+}
+
+.pn-packet__name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pn-packet__name small {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.pn-packet__text {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+/* ---- MTU ---- */
+.pn-mtu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1.75rem;
+}
+
+.pn-mtu__note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}

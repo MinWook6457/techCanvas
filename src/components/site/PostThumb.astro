@@ -36,7 +36,8 @@ interface Props {
     | 'limits'
     | 'breaker'
     | 'fit'
-    | 'sawtooth';
+    | 'sawtooth'
+    | 'podnet';
 }
 const threadBars = [86, 132, 48, 110, 24];
 const idleConnections = [
@@ -532,6 +533,23 @@ const clusters = [
         <path d="M40 146 C60 144 76 120 90 60 L90 104 L150 60 L150 104 L210 60 L210 104 L270 60 L270 104 L286 92" class="t-rail" />
         {[90, 150, 210, 270].map((x) => <circle cx={x} cy="60" r="6" class="t-hot t-ringed" />)}
         <path d="M30 150.5 H296" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'podnet' && (
+      <g>
+        <rect x="24" y="26" width="112" height="104" rx="12" class="t-node" />
+        <rect x="184" y="26" width="112" height="104" rx="12" class="t-node" />
+        <path d="M40 84 H120 M200 84 H280" class="t-ink" />
+        <path d="M30 154.5 H290" class="t-base" />
+        <path d="M56 64 V84 H80 V154 H240 V84 H216 V64" class="t-rail" />
+        <circle cx="104" cy="54" r="10" class="t-mute" />
+        <circle cx="264" cy="54" r="10" class="t-mute" />
+        <circle cx="56" cy="54" r="10" class="t-fill t-ringed" />
+        <circle cx="216" cy="54" r="10" class="t-fill t-ringed" />
+        <circle cx="160" cy="154" r="10" class="t-hot t-ringed" />
+        <circle cx="160" cy="154" r="4" class="t-fill" />
       </g>
     )
   }
