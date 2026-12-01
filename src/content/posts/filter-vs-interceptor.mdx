@@ -3,7 +3,7 @@ title: 필터와 인터셉터는 어디서 실행되는가
 description: 둘 다 컨트롤러 앞뒤에 공통 처리를 끼워 넣는 도구라서 늘 헷갈립니다. 차이는 누가 부르느냐입니다. 하나는 Tomcat이, 하나는 Spring이 부릅니다. 요청이 들어갔다 나오는 길을 따라가며 그 경계를 봅니다.
 date: 2026-11-30T12:00:00+09:00
 category: spring
-visuals: [애니메이션]
+visuals: [애니메이션, 인터랙티브]
 thumb: pipeline
 tags: [Spring, Tomcat]
 ---
@@ -15,7 +15,7 @@ import FilterInterceptor from '@/components/viz/spring/FilterInterceptor';
 
 구분하는 기준은 하나면 충분합니다. **누가 부르느냐.** 필터는 Tomcat이 부르고, 인터셉터는 Spring이 부릅니다. [Tomcat 엔진 글](/posts/tomcat-request-path/)에서 본 것처럼 그 둘의 경계는 `DispatcherServlet`입니다.
 
-<Figure caption="요청이 안쪽으로 들어갔다가 같은 길로 되돌아 나옵니다. 왼쪽 점선 영역은 Tomcat이 부르는 것, 오른쪽은 Spring이 부르는 것입니다.">
+<Figure caption="위쪽 버튼으로 요청이 겪는 일을 고릅니다. 왼쪽 점선 영역은 Tomcat이, 오른쪽은 Spring이 맡는 곳이고 DispatcherServlet이 그 경계에 걸쳐 있습니다. Tomcat이 /error로 다시 보낸 뒤의 과정은 'Tomcat 오류 처리' 상자 하나로 줄였습니다.">
   <FilterInterceptor client:visible />
 </Figure>
 
@@ -36,9 +36,13 @@ import FilterInterceptor from '@/components/viz/spring/FilterInterceptor';
 
 마지막 줄은 실제로 많은 사람이 시간을 쓰는 함정입니다.
 
-`@RestControllerAdvice`와 `@ExceptionHandler`로 예외를 한곳에서 처리하도록 잘 만들어 두었는데, 필터에서 던진 예외만 유독 잡히지 않고 기본 오류 화면이 나옵니다. 그림을 보면 이유가 보입니다. 예외 처리기는 `DispatcherServlet` **안에서** 일합니다. 필터는 그 바깥에 있으므로, 필터의 예외는 `DispatcherServlet`을 거치지 않고 곧장 Tomcat으로 올라갑니다.
+`@RestControllerAdvice`와 `@ExceptionHandler`로 예외를 한곳에서 처리하도록 잘 만들어 두었는데 필터에서 던진 예외만 유독 잡히지 않고 기본 오류 화면이 나옵니다. 그림에서 '컨트롤러 예외'와 '필터 예외'를 번갈아 눌러 보면 이유가 보입니다. 컨트롤러의 예외는 `DispatcherServlet`으로 올라가 아래쪽의 `@ExceptionHandler`에 닿습니다. 필터의 예외는 `DispatcherServlet`에 들어가 보지도 못한 채 Tomcat으로 올라갑니다. 예외 처리기는 `DispatcherServlet` **안에서** 일하므로 그 바깥에서 난 예외를 볼 수 없습니다.
 
-그래서 인증 필터는 예외를 던지는 대신 **응답을 직접 써서 돌려보냅니다.** 상태 코드를 401로 정하고 본문을 채운 뒤 `chain.doFilter()`를 부르지 않고 끝내는 식입니다.
+Tomcat은 이 요청을 Spring Boot가 등록해 둔 `/error`로 다시 보내고 응답은 Spring Boot의 기본 오류 컨트롤러가 만듭니다. 브라우저에서 보던 Whitelabel 화면이 그것입니다. 이 컨트롤러는 예외를 던지지 않고 요청에 담긴 오류 정보를 읽어 응답을 꾸릴 뿐이라 `@ExceptionHandler`가 끼어들 틈이 없습니다.
+
+그래서 인증 필터는 예외를 던지는 대신 **응답을 직접 써서 돌려보냅니다.** 그림의 '필터가 직접 응답'이 이 경우입니다. 상태 코드를 401로 정하고 본문을 채운 뒤 `chain.doFilter()`를 부르지 않고 끝냅니다. `response.sendError(401)`를 쓰면 Tomcat이 다시 `/error`로 보내므로 본문 모양까지 정하려면 `setStatus(401)`로 상태만 정하고 본문은 직접 씁니다.
+
+컨트롤러 예외 쪽에서도 하나 볼 것이 있습니다. 컨트롤러가 정상적으로 끝나지 않았으므로 인터셉터의 `postHandle()`은 불리지 않고 `afterCompletion()`만 불립니다. 그런데 예외 처리기가 이미 처리한 예외는 `afterCompletion()`의 `ex` 인자로 넘어오지 않습니다. 인터셉터에서 `ex`가 null인지로 실패를 가려 로그를 남기고 있었다면 이 경우를 놓칩니다.
 
 ## 필터는 Spring 바깥의 것인가
 

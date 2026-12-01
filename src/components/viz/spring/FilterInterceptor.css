@@ -1,0 +1,186 @@
+/* 좁은 화면에서는 글자가 뭉개지지 않도록 가로 스크롤을 허용한다 */
+.fi-svg {
+  min-width: 640px;
+}
+
+.fi-svg text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+/* 경우가 넷이라 좁은 화면에서는 버튼이 줄을 바꾼다 */
+.fi-seg {
+  flex-wrap: wrap;
+}
+
+.fi-result {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.fi-result b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* ---- 묶음 영역 ---- */
+.fi-region rect {
+  fill: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+
+.fi-svg .fi-region text {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--ink-2);
+}
+
+/* ---- 상자 ---- */
+.fi-node {
+  transition: opacity 320ms ease;
+}
+
+.fi-node[data-idle] {
+  opacity: 0.42;
+}
+
+.fi-node rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke 240ms ease,
+    stroke-width 240ms ease;
+}
+
+.fi-node[data-active] rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.fi-svg .fi-node__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fi-svg .fi-node__sub {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+  animation: fi-fade 420ms ease both;
+}
+
+/* ---- 길 ---- */
+.fi-link {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+  transition: stroke 300ms ease;
+}
+
+/* 이 경우에 지나갈 길 */
+.fi-link[data-route] {
+  stroke: var(--line-strong);
+}
+
+.fi-link[data-used] {
+  stroke: var(--ink-3);
+  stroke-dasharray: none;
+}
+
+.fi-link--live {
+  stroke: var(--s2);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: fi-flow 700ms linear infinite;
+}
+
+.fi-link--live[data-error] {
+  stroke: var(--critical);
+}
+
+.fi-arrowhead {
+  fill: var(--s2);
+}
+
+.fi-arrowhead--error {
+  fill: var(--critical);
+}
+
+/* ---- 꼬리표 ---- */
+.fi-tag {
+  transform: translate(var(--tx), var(--ty));
+  animation: fi-travel 1300ms cubic-bezier(0.45, 0.05, 0.2, 1) both;
+}
+
+.fi-tag rect {
+  fill: var(--ink);
+}
+
+.fi-tag circle {
+  fill: var(--s2);
+}
+
+.fi-tag[data-error] rect {
+  fill: var(--critical);
+}
+
+.fi-tag[data-error] circle {
+  fill: #fff;
+}
+
+.fi-svg .fi-tag text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--page);
+}
+
+.fi-svg .fi-tag[data-error] text {
+  fill: #fff;
+}
+
+/* ---- 설명 패널 ---- */
+.fi-chip[data-error] {
+  background: var(--critical);
+  color: #fff;
+}
+
+@keyframes fi-flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+@keyframes fi-travel {
+  from {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--tx), var(--ty));
+    opacity: 1;
+  }
+}
+
+@keyframes fi-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-tag,
+  .fi-link--live,
+  .fi-svg .fi-node__sub {
+    animation: none;
+  }
+}
