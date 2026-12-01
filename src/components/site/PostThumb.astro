@@ -32,7 +32,11 @@ interface Props {
     | 'cores'
     | 'stream'
     | 'ring'
-    | 'bucket';
+    | 'bucket'
+    | 'limits'
+    | 'breaker'
+    | 'fit'
+    | 'sawtooth';
 }
 const threadBars = [86, 132, 48, 110, 24];
 const idleConnections = [
@@ -470,6 +474,64 @@ const clusters = [
           )),
         )}
         <path d="M166 148.5 H298" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'limits' && (
+      <g>
+        {[36, 58, 80, 80, 80, 50].map((h, i) => (
+          <rect x={40 + i * 22} y={150 - h} width="14" height={h} rx="3" class={h === 80 ? 't-aqua' : 't-fill'} />
+        ))}
+        <path d="M32 69.5 H178" class="t-link" />
+        <rect x="212" y="38" width="60" height="112" rx="8" class="t-node" />
+        <rect x="218" y="70" width="48" height="74" rx="4" class="t-fill" />
+        <rect x="218" y="52" width="48" height="18" rx="4" class="t-hot" />
+        <path d="M202 69.5 H282" class="t-link" />
+        <path d="M280 24l14 14m0 -14l-14 14" class="t-rail t-rail--hot" />
+        <path d="M28 150.5 H296" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'breaker' && (
+      <g>
+        <path d="M82 90 H128" class="t-rail" />
+        <path d="M130 90 L168 58" class="t-rail t-rail--hot" />
+        <path d="M182 90 H232" class="t-link" />
+        <circle cx="130" cy="90" r="5" class="t-mute" />
+        <circle cx="182" cy="90" r="5" class="t-mute" />
+        <circle cx="60" cy="90" r="22" class="t-node t-node--blue" />
+        <path d="M52 84h16M52 96h10" class="t-ink" />
+        <rect x="232" y="62" width="56" height="56" rx="10" class="t-node" />
+        <path d="M246 82h28M246 98h18" class="t-ink" />
+        {[44, 62, 80].map((x) => <circle cx={x} cy="132" r="6" class="t-hot" />)}
+        <path d="M30 150.5 H296" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'fit' && (
+      <g>
+        <path d="M34 126 C100 60 200 40 288 96" class="t-rail" />
+        <path
+          d="M40 120 L64 98 L88 104 L112 76 L136 84 L160 60 L184 74 L208 58 L232 80 L256 70 L280 96"
+          class="t-path"
+        />
+        {[[40, 120], [64, 98], [88, 104], [112, 76], [136, 84], [160, 60], [184, 74], [208, 58], [232, 80], [256, 70], [280, 96]].map(([x, y]) => (
+          <circle cx={x} cy={y} r="5" class="t-mute t-ringed" />
+        ))}
+        <path d="M30 150.5 H296" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'sawtooth' && (
+      <g>
+        <path d="M30 59.5 H292" class="t-link" />
+        <path d="M40 146 C60 144 76 120 90 60 L90 104 L150 60 L150 104 L210 60 L210 104 L270 60 L270 104 L286 92" class="t-rail" />
+        {[90, 150, 210, 270].map((x) => <circle cx={x} cy="60" r="6" class="t-hot t-ringed" />)}
+        <path d="M30 150.5 H296" class="t-base" />
       </g>
     )
   }

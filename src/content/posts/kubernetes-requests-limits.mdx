@@ -1,0 +1,111 @@
+---
+title: 쿠버네티스 requests와 limits, 자리 예약과 실행 중 상한
+description: requests는 스케줄러가 노드에 자리를 잡는 기준이고 limits는 컨테이너가 실행 중에 넘을 수 없는 선입니다. 같은 limit이라도 CPU는 느려지고 메모리는 죽습니다. 노드 하나에 컨테이너 둘을 올려 두고 스로틀링, OOMKilled, 축출이 언제 일어나는지 봅니다.
+date: 2026-12-01T11:20:00+09:00
+category: infra
+visuals: [애니메이션, 인터랙티브]
+thumb: limits
+tags: [쿠버네티스, 컨테이너, 성능]
+---
+
+import Figure from '@/components/Figure.astro';
+import ResourceLimitsSim from '@/components/viz/infra/ResourceLimitsSim';
+
+파드 명세에 `resources`를 적을 때 requests와 limits는 늘 붙어 다닙니다. 둘 다 CPU와 메모리 숫자를 적는 자리라 비슷해 보이지만 쓰이는 때가 다릅니다. requests는 파드를 어느 노드에 놓을지 정할 때 쓰이고 limits는 컨테이너가 돌아가는 동안 커널이 지키는 선입니다.
+
+헷갈리는 곳은 limits에 닿았을 때 벌어지는 일이 자원마다 다르다는 데 있습니다. CPU limit에 닿은 컨테이너는 죽지 않고 느려집니다. 메모리 limit을 넘은 컨테이너는 느려지는 단계 없이 종료되고 재시작 횟수가 하나 오릅니다. YAML 두 줄만 봐서는 이 차이가 시간 위에서 어떻게 드러나는지 잘 그려지지 않습니다.
+
+아래 그림은 CPU 2코어, 메모리 4Gi인 노드에 api와 batch 컨테이너를 올려 둔 모형입니다. api의 requests와 limits를 바꿔 가며 요청이 몰리는 10초를 재생해 보세요.
+
+<Figure caption="노드 하나에 컨테이너 둘. api는 5초부터 15초까지 요청이 몰리고 batch는 9초부터 19초까지 CPU를 많이 씁니다. CPU 보기의 주황 칸은 limit 때문에 받지 못한 CPU이고 오른쪽 아래는 그 순간의 CFS 주기 하나를 확대한 것입니다. 메모리 보기의 api는 처리한 요청만큼 메모리가 늘고 비우지 않는다고 가정했습니다. CPU와 메모리는 따로 계산했고 노드 CPU가 모자랄 때는 requests 비율로 나눈다고 단순화했습니다. 처리 시간 40ms, 재시작까지 1초 같은 값은 예시입니다.">
+  <ResourceLimitsSim client:visible />
+</Figure>
+
+## 그림에서 볼 것
+
+- 처음 설정(requests 500m, limits 500m)으로 재생하면 5초부터 api가 1.4코어 남짓을 원하지만 500m에서 잘립니다. 노드에 빈 CPU가 있는 5초부터 9초 사이에도 마찬가지입니다. 오른쪽 확대 그림에서는 100ms마다 받는 쿼터 50ms를 35ms 만에 다 쓰고 남은 65ms를 멈춰 있습니다. 요청 하나 처리 시간은 40ms에서 116ms로 늘어납니다.
+- limits를 1로 올리면 처리 시간이 58ms로 줄지만 스로틀링은 그대로 남습니다. 몰리는 10초 동안 api가 원하는 양이 1코어를 넘기 때문입니다.
+- limits를 없음으로 바꾸면 9초까지는 노드의 남는 CPU를 가져다 써서 처리 시간이 40ms 그대로입니다. 9초에 batch까지 CPU를 원하면 2코어가 모자라고 requests 비율로 나눕니다. 500m 대 500m이면 api가 1코어를 받아 처리 시간이 57ms가 되고 api의 requests를 1로 올리면 1.33코어를 받아 42ms가 됩니다.
+- requests를 2로 올려 보세요. 실제로 쓰는 양과 상관없이 batch의 500m와 더하면 노드의 2코어를 넘으므로 파드가 이 노드에 들어가지 못하고 Pending으로 남습니다.
+- 메모리 보기에서 limit 512Mi는 24초 동안 여섯 번, 1Gi는 두 번, 2Gi는 한 번 OOMKilled가 납니다. 없음을 고르면 재시작은 한 번도 없지만 17.2초에 노드의 남은 메모리가 100Mi 아래로 떨어지면서 파드가 통째로 축출됩니다.
+
+## requests: 자리 예약이자 경합 때의 몫
+
+공식 문서의 설명은 짧습니다. 스케줄러는 자원 종류마다 노드에 놓인 컨테이너들의 requests 합이 노드 용량을 넘지 않게 고릅니다. 실제 사용량이 아무리 낮아도 이 계산이 맞지 않으면 그 노드에 파드를 놓지 않습니다. 하루 중 바쁜 시간에 사용량이 올라갈 때를 대비한 보수적인 규칙입니다. 노드를 고르는 나머지 과정은 [스케줄러 글](/posts/kubernetes-scheduler/)에서 다뤘습니다.
+
+자리를 잡은 뒤에도 requests가 하는 일이 하나 남습니다. 여러 컨테이너가 동시에 CPU를 원하면 CPU requests가 가중치가 되어 requests가 큰 쪽이 CPU 시간을 더 받습니다. 그림에서 api의 requests를 500m에서 1로 올리자 경합 구간의 몫이 1코어에서 1.33코어로 늘어난 것도 이 가중치 때문입니다. 반대로 노드에 여유가 있으면 컨테이너는 requests보다 더 써도 됩니다. requests는 하한에 가깝고 상한이 아닙니다.
+
+메모리 requests는 주로 스케줄링에 쓰입니다. cgroup v2 노드에서는 컨테이너 런타임이 이 값을 `memory.min`이나 `memory.low`의 힌트로 쓸 수 있다고 문서에 적혀 있습니다. limits만 적고 requests를 비워 두면 다른 기본값이 끼어들지 않는 한 limits 값이 requests로 복사됩니다.
+
+## CPU limit: 주기마다 쿼터를 나눠 준다
+
+리눅스에서 CPU limit은 cgroup의 CFS 대역폭 제어로 지켜집니다. 커널은 정해진 주기마다 그 cgroup이 쓴 CPU 시간을 세고 쿼터를 다 쓰면 다음 주기까지 실행을 멈춥니다. 주기는 kubelet 설정 `cpuCFSQuotaPeriod`이고 기본값이 100ms입니다. 커널의 `cpu.cfs_period_us` 기본값도 100ms입니다. 쿼터는 limit에 주기를 곱한 값이라 500m이면 100ms마다 50ms입니다.
+
+이 50ms는 코어 하나가 아니라 컨테이너의 모든 스레드가 함께 쓰는 몫입니다. 그래서 스레드가 많은 프로그램일수록 쿼터를 일찍 다 쓰고 오래 멈춥니다.
+
+| limit | 쿼터 | 바쁜 스레드 1개 | 2개 | 4개 |
+| --- | --- | --- | --- | --- |
+| 500m | 50ms | 50ms 실행, 50ms 멈춤 | 25ms 실행, 75ms 멈춤 | 12.5ms 실행, 87.5ms 멈춤 |
+| 2 | 200ms | 멈추지 않음 | 멈추지 않음 | 50ms 실행, 50ms 멈춤 |
+
+요청 하나가 하필 멈춘 구간에 걸리면 그만큼 응답이 늦어집니다. 문서는 CPU를 limit보다 많이 쓰려 했다고 컨테이너를 종료하지는 않는다고 밝힙니다. 그래서 CPU limit에 걸린 서비스는 에러 없이 느려지기만 하고 원인을 찾기 어렵습니다.
+
+## 메모리 limit: 덜 줄 수가 없으니 죽인다
+
+CPU 시간은 잠깐 덜 주고 다음 주기에 다시 줄 수 있지만 이미 잡은 메모리는 그렇게 할 수가 없습니다. 메모리 limit을 넘겨 할당하려 하면 커널의 OOM 처리기가 그 컨테이너에서 메모리를 할당하려던 프로세스 하나를 멈춥니다. 그것이 컨테이너의 PID 1이고 재시작할 수 있는 컨테이너라면 쿠버네티스가 컨테이너를 다시 띄웁니다. 재시작이 되풀이되면 kubelet은 다음 재시작까지 기다리는 시간을 지수적으로 늘리고 이 상태가 `CrashLoopBackOff`로 보입니다.
+
+문서는 한 가지 단서를 답니다. 종료는 커널이 메모리 압박을 감지했을 때 일어나므로 limit을 넘는 순간 바로 죽지 않을 수도 있습니다. 그림은 limit에 닿는 순간 죽는다고 단순화했습니다.
+
+## 노드 메모리가 모자랄 때: QoS 클래스와 축출
+
+컨테이너 하나의 limit과 별개로 노드 전체의 메모리가 바닥날 수도 있습니다. limits 없이 메모리를 계속 쓰는 컨테이너가 있으면 그렇습니다. 쿠버네티스는 requests와 limits를 어떻게 적었는지로 파드마다 QoS 클래스를 붙입니다.
+
+| 클래스 | 조건 |
+| --- | --- |
+| Guaranteed | 파드의 모든 컨테이너가 CPU와 메모리 모두 requests와 limits를 0보다 크게, 서로 같게 적었다 |
+| Burstable | Guaranteed는 아니지만 어느 컨테이너든 CPU나 메모리의 requests 또는 limits가 있다 |
+| BestEffort | 어떤 컨테이너에도 requests와 limits가 없다 |
+
+kubelet의 기본 하드 축출 기준은 리눅스 노드에서 `memory.available<100Mi`입니다. 여기에 걸리면 kubelet이 파드를 골라 축출하는데 순서를 정할 때 QoS 클래스를 직접 보지는 않습니다. 사용량이 requests를 넘었는지, 파드 우선순위, requests 대비 얼마나 넘었는지를 차례로 봅니다. 결과적으로 BestEffort와 requests를 넘겨 쓰는 Burstable 파드가 먼저 나가고 Guaranteed와 requests 안에서 쓰는 파드는 마지막입니다. 그림에서 batch가 남고 api가 쫓겨난 것도 api만 requests를 넘겨 썼기 때문입니다.
+
+kubelet이 손쓰기 전에 노드가 먼저 메모리 부족에 빠지면 커널의 OOM killer가 나섭니다. kubelet은 컨테이너마다 `oom_score_adj`를 Guaranteed는 -997, BestEffort는 1000, Burstable은 그 사이 값으로 걸어 두어서 낮은 클래스의 컨테이너가 먼저 죽게 합니다. OOM으로 죽은 컨테이너는 재시작 정책에 따라 같은 자리에서 다시 뜨지만 축출된 파드는 노드에서 사라집니다. Deployment가 관리하는 파드라면 컨트롤러가 새 파드를 만들고 스케줄러가 다시 자리를 찾습니다. 이 과정은 [조정 루프 글](/posts/kubernetes-reconcile-loop/)과 이어집니다.
+
+## 단위
+
+| 적는 값 | 뜻 |
+| --- | --- |
+| `1` 또는 `1000m` | CPU 1개. 물리 코어 하나 또는 가상 코어 하나 |
+| `500m` | CPU 0.5개. 코어가 몇 개인 기계에서든 같은 양 |
+| `128Mi` | 128메비바이트. 1Mi는 1,048,576바이트 |
+| `128M` | 128메가바이트. 1M은 1,000,000바이트 |
+| 메모리 `400m` | 0.4바이트. 400Mi를 잘못 적은 것 |
+
+CPU는 1m보다 잘게 적을 수 없습니다. 메모리의 소문자 `m`은 밀리바이트라서 거의 언제나 실수입니다.
+
+## 직접 확인하기
+
+OOMKilled는 `kubectl describe pod`에서 바로 보입니다. 직전 종료 이유와 재시작 횟수를 확인합니다.
+
+```text
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Restart Count:  5
+```
+
+스로틀링은 이벤트로 남지 않아서 cgroup 통계를 봐야 합니다. cgroup v2 노드라면 컨테이너 안의 `/sys/fs/cgroup/cpu.stat`에 다음 값이 있습니다.
+
+```bash
+$ kubectl exec <파드> -- cat /sys/fs/cgroup/cpu.stat
+nr_periods 51234      # 지나간 주기 수
+nr_throttled 8120     # 그중 쿼터를 다 써서 멈춘 주기 수
+throttled_usec 912345678
+```
+
+숫자는 예시입니다. `nr_throttled`를 `nr_periods`로 나누면 멈춘 주기의 비율이 나옵니다. cgroup v1에서는 같은 파일의 `throttled_time`이 나노초 단위로 나옵니다. 1분 평균 CPU 그래프로는 이 현상이 잘 보이지 않습니다. 평균이 limit의 절반이어도 100ms 안쪽의 짧은 몰림마다 쿼터를 다 쓰면 응답 시간 꼬리가 길어집니다.
+
+JVM은 따로 한 번 더 봐야 합니다. 리눅스용 JDK는 `-XX:+UseContainerSupport`가 기본으로 켜져 있어서 컨테이너의 메모리 한도와 CPU 수를 읽습니다. `-Xmx`를 따로 주지 않으면 힙 최대치는 `-XX:MaxRAMPercentage`로 정해지고 기본값이 25%라서 limit 2Gi인 컨테이너의 힙은 512Mi 정도에서 멈춥니다. 비율을 올릴 때는 힙 바깥의 메타스페이스, 스레드 스택, 다이렉트 버퍼도 같은 limit 안에 있다는 점을 남겨 두어야 OOMKilled를 피합니다. CPU limit도 JVM이 보는 프로세서 수에 반영되어 GC 스레드나 공용 스레드 풀 크기가 달라질 수 있습니다.
+
+## 맺음
+
+requests를 실제 평소 사용량에 맞추면 스케줄러가 노드를 덜 낭비하고 경합 때의 몫도 공정해집니다. limits는 CPU라면 응답 시간을, 메모리라면 재시작과 축출을 보며 정합니다. 컨테이너가 cgroup으로 자원을 나눠 쓰는 구조는 [컨테이너와 가상 머신 글](/posts/containers-vs-virtual-machines/)에 있고 requests가 노드와 파드 수를 늘리는 기준이 되는 이야기는 [오토스케일링 글](/posts/cloud-autoscaling/)로 이어집니다.

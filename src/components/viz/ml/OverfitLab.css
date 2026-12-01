@@ -1,0 +1,110 @@
+.of-stage svg {
+  min-width: 600px;
+}
+
+.of-title {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.of-frame {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.of-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.of-grid[data-zero] {
+  stroke: var(--line-strong);
+}
+
+.of-tick,
+.of-axis-label {
+  fill: var(--ink-3);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.of-tick--y {
+  text-anchor: end;
+}
+
+.of-axis-label {
+  fill: var(--ink-2);
+}
+
+.of-truth {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.of-fit {
+  fill: none;
+  stroke: var(--s3);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.of-train {
+  fill: var(--s1);
+}
+
+.of-val {
+  fill: var(--surface);
+  stroke: var(--s2);
+  stroke-width: 1.8;
+}
+
+.of-val-mark {
+  fill: var(--s2);
+}
+
+.of-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.of-line--train {
+  stroke: var(--s1);
+}
+
+.of-line--val {
+  stroke: var(--s2);
+}
+
+.of-floor {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.of-floor-label {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.of-now {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+
+.of-best {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.of-best-label {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}

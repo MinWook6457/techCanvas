@@ -1,0 +1,155 @@
+.cc-stage svg {
+  min-width: 600px;
+}
+
+.cc-host {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.cc-host-label,
+.cc-host-num {
+  fill: var(--ink-2);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.cc-host-num {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.cc-box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.cc-pipe {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.cc-wire {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.cc-part-label {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cc-part-label--start {
+  text-anchor: start;
+}
+
+.cc-empty {
+  fill: var(--ink-3);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cc-slot {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cc-slot[data-on][data-kind='pipe'] {
+  fill: var(--s1);
+  stroke: var(--s1);
+}
+
+.cc-slot[data-on][data-kind='queue'] {
+  fill: var(--s3);
+  stroke: var(--s3);
+}
+
+.cc-drop path {
+  stroke: var(--s2);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.cc-drop-label {
+  fill: var(--s2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cc-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cc-tick {
+  fill: var(--ink-3);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cc-tick--y {
+  text-anchor: end;
+}
+
+.cc-tick--end {
+  text-anchor: end;
+}
+
+.cc-ref {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.cc-ref--full {
+  stroke: var(--ink-2);
+}
+
+.cc-ref-label {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.cc-wait {
+  fill: var(--neutral-fill);
+  opacity: 0.5;
+}
+
+.cc-ss {
+  fill: none;
+  stroke: var(--s3);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+.cc-line {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.cc-loss {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.cc-now {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.cc-dot {
+  fill: var(--s1);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}

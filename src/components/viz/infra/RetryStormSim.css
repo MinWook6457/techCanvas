@@ -1,0 +1,159 @@
+.cb-stage svg {
+  min-width: 600px;
+}
+
+.cb-title {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cb-outage {
+  fill: var(--surface-2);
+}
+
+.cb-outage-label {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cb-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cb-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.cb-tick,
+.cb-tick-y {
+  fill: var(--ink-3);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cb-tick-y {
+  text-anchor: end;
+}
+
+.cb-orig {
+  fill: var(--s1);
+}
+
+.cb-retry {
+  fill: var(--s2);
+}
+
+.cb-cap {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 4;
+}
+
+.cb-cap-label {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.cb-ok {
+  fill: none;
+  stroke: var(--s3);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.cb-rec {
+  stroke: var(--good);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
+
+.cb-rec-label {
+  fill: var(--good);
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.cb-state {
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.cb-state--closed {
+  fill: var(--surface-2);
+}
+
+.cb-state--open {
+  fill: var(--s2);
+}
+
+.cb-state--half {
+  fill: var(--s3);
+}
+
+.cb-state-label {
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.cb-state-label--closed {
+  fill: var(--ink-2);
+}
+
+.cb-state-label--open,
+.cb-state-label--half {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.cb-state-none {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.cb-now {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.cb-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.cb-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.cb-key--orig {
+  background: var(--s1);
+}
+
+.cb-key--retry {
+  background: var(--s2);
+}
+
+.cb-key--ok {
+  height: 0;
+  border-top: 3px solid var(--s3);
+  border-radius: 0;
+}
+
+.cb-key--cap {
+  height: 0;
+  border-top: 2px dashed var(--ink);
+  border-radius: 0;
+}
