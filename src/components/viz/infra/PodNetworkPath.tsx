@@ -5,16 +5,18 @@ import {
   LINK_MTU,
   NODES,
   OVERHEAD,
+  PLUGINS,
+  PLUGIN_INFO,
   RECEIVER,
   SENDER,
   VNI,
-  VXLAN_PORT,
   buildStages,
   overheadBytes,
   podMtu,
   type Mode,
   type NodeId,
   type Part,
+  type Plugin,
   type Spot,
   type Target,
 } from './podRoute';
@@ -86,10 +88,17 @@ const TARGETS: { id: Target; label: string }[] = [
   { id: 'same', label: `${RECEIVER.same.name} · 같은 노드` },
   { id: 'other', label: `${RECEIVER.other.name} · 다른 노드` },
 ];
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'overlay', label: '오버레이 (VXLAN)' },
-  { id: 'direct', label: '직접 라우팅' },
-];
+function getModes(plugin: Plugin): { id: Mode; label: string }[] {
+  const directLabel = {
+    flannel: 'host-gw로 직접 전달',
+    calico: 'BGP 경로로 직접 전달',
+    cilium: 'native routing으로 전달',
+  }[plugin];
+  return [
+    { id: 'overlay', label: 'VXLAN으로 포장' },
+    { id: 'direct', label: directLabel },
+  ];
+}
 
 interface Props {
   target?: Target;
@@ -97,20 +106,24 @@ interface Props {
   autoPlay?: boolean;
 }
 
-export default function PodNetworkPath({ target: initialTarget = 'other', mode: initialMode = 'overlay', autoPlay = true }: Props) {
+export default function PodNetworkPath({ target: initialTarget = 'same', mode: initialMode = 'overlay', autoPlay = false }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const tokenRef = useRef<SVGGElement>(null);
   const prevRef = useRef<{ key: string; step: number } | null>(null);
   const [target, setTarget] = useState<Target>(initialTarget);
   const [mode, setMode] = useState<Mode>(initialMode);
-  const stages = useMemo(() => buildStages(target, mode), [target, mode]);
+  const [plugin, setPlugin] = useState<Plugin>('flannel');
+  const stages = useMemo(() => buildStages(target, mode, plugin), [target, mode, plugin]);
   const stepper = useStepper(stages.length, { interval: 4200 });
   useAutoStart(rootRef, stepper.restart, autoPlay);
 
   const step = Math.min(stepper.step, stages.length - 1);
   const stage = stages[step]!;
   const dst = RECEIVER[target];
-  const key = `${target}-${mode}`;
+  const key = `${plugin}-${target}-${mode}`;
+  const pluginInfo = PLUGIN_INFO[plugin];
+  const pluginLabel = { flannel: 'Flannel', calico: 'Calico', cilium: 'Cilium' }[plugin];
+  const modes = getModes(plugin);
 
   const lit = new Set<Part>(stage.lit);
   const seen = new Set<Part>(stages.slice(0, step).flatMap((s) => s.lit));
@@ -145,9 +158,10 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
     return () => cancelAnimationFrame(raf);
   }, [key, step, stage, stages]);
 
-  const choose = (next: { target?: Target; mode?: Mode }) => {
+  const choose = (next: { target?: Target; mode?: Mode; plugin?: Plugin }) => {
     if (next.target) setTarget(next.target);
     if (next.mode) setMode(next.mode);
+    if (next.plugin) setPlugin(next.plugin);
     stepper.goTo(0);
   };
 
@@ -155,29 +169,58 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
   const outer = stage.wrapped
     ? [
         { name: '바깥 IP', bytes: OVERHEAD[0].bytes, text: `${NODES.A.ip} → ${NODES.B.ip}` },
-        { name: 'UDP', bytes: OVERHEAD[1].bytes, text: `목적지 포트 ${VXLAN_PORT}` },
-        { name: 'VXLAN', bytes: OVERHEAD[2].bytes, text: `VNI ${VNI}` },
+        { name: 'UDP', bytes: OVERHEAD[1].bytes, text: `목적지 포트 ${pluginInfo.tunnelPort}` },
+        { name: 'VXLAN', bytes: OVERHEAD[2].bytes, text: plugin === 'flannel' ? `예시 VNI ${VNI}` : '가상 네트워크 식별자' },
         { name: '안쪽 이더넷', bytes: OVERHEAD[3].bytes, text: 'MAC 주소' },
       ]
     : [];
 
   return (
     <div className="viz pn" ref={rootRef}>
+      <div className="pn-guide">
+        <p>플러그인을 바꿔가며 경로를 비교해 보세요. 먼저 같은 노드 안에서 시작하고, 아래 <strong>다음 단계</strong>를 눌러 한 구간씩 따라갈 수 있습니다.</p>
+        <ul className="pn-legend" aria-label="그림 범례">
+          <li><span className="pn-legend__mark pn-legend__mark--path" /> 강조된 선: 패킷이 지나온 길</li>
+          <li><span className="pn-legend__mark pn-legend__mark--packet" /> 점: 패킷</li>
+          <li><span className="pn-legend__mark pn-legend__mark--wrap" /> 주황 테두리: 패킷을 포장한 상태</li>
+        </ul>
+      </div>
       <div className="viz-toolbar">
-        <div className="viz-seg" role="group" aria-label="받는 파드">
-          {TARGETS.map((t) => (
-            <button key={t.id} type="button" aria-pressed={target === t.id} onClick={() => choose({ target: t.id })}>
-              {t.label}
-            </button>
-          ))}
+        <div className="pn-choice">
+          <span className="pn-choice__label">1. 네트워크 플러그인</span>
+          <div className="viz-seg" role="group" aria-label="네트워크 플러그인">
+            {PLUGINS.map((item) => (
+              <button key={item.id} type="button" aria-pressed={plugin === item.id} onClick={() => choose({ plugin: item.id })}>
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="viz-seg" role="group" aria-label="노드 사이를 건너는 방식">
-          {MODES.map((m) => (
-            <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => choose({ mode: m.id })}>
-              {m.label}
-            </button>
-          ))}
+        <div className="pn-choice">
+          <span className="pn-choice__label">2. 받는 파드</span>
+          <div className="viz-seg" role="group" aria-label="받는 파드">
+            {TARGETS.map((t) => (
+              <button key={t.id} type="button" aria-pressed={target === t.id} onClick={() => choose({ target: t.id })}>
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
+        <div className="pn-choice">
+          <span className="pn-choice__label">3. 다른 노드로 보내는 방법</span>
+          <div className="viz-seg" role="group" aria-label="다른 노드로 보내는 방법">
+            {modes.map((item) => (
+              <button key={item.id} type="button" aria-pressed={mode === item.id} onClick={() => choose({ mode: item.id })}>
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="pn-choice__hint">
+          {target === 'same'
+            ? '같은 노드 안에서는 두 방법이 똑같이 움직입니다. 다른 노드의 파드를 고르면 차이가 나타납니다.'
+            : `${pluginLabel}에서 포장하는 길은 VXLAN, 직접 보내는 길은 ${pluginInfo.directName}입니다.`}
+        </p>
       </div>
 
       <div className="viz-stage viz-stage--scroll">
@@ -185,7 +228,7 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
           className="pn-svg"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`노드 두 대와 파드 네 개. ${SENDER.name}(${SENDER.ip})에서 ${dst.name}(${dst.ip})로 가는 패킷. 현재 단계: ${stage.title}`}
+          aria-label={`${pluginLabel} 환경의 노드 두 대와 파드 네 개. ${SENDER.name}(${SENDER.ip})에서 ${dst.name}(${dst.ip})로 가는 패킷. 현재 단계: ${stage.title}`}
         >
           {(['A', 'B'] as NodeId[]).map((id) => {
             const node = NODES[id];
@@ -197,7 +240,7 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
                   {node.label}
                 </text>
                 <text className="pn-detail" x={nx + NODE_W - 14} y={NODE_Y + 22} textAnchor="end">
-                  podCIDR {node.podCidr}
+                  파드 주소 대역 · {node.podCidr}
                 </text>
               </g>
             );
@@ -205,7 +248,7 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
 
           <path className="pn-wire-line" d={`M${NX.A + 174} ${ETH_Y + ETH_H} V${WIRE_Y} H${NX.B + 174} V${ETH_Y + ETH_H}`} />
           <text className="pn-detail" x={MID_X} y={WIRE_Y + 22} textAnchor="middle">
-            물리 네트워크 · 192.168.0.0/24
+            노드 사이 네트워크 · 192.168.0.0/24
           </text>
 
           {/* 지나온 길. 상자 밑에 깔려서 상자 사이 틈으로만 보인다 */}
@@ -225,7 +268,7 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
                       <g className="pn-box" data-state={state(`${id}.veth${n}`)}>
                         <line className="pn-veth" x1={cx} y1={POD_Y + POD_H} x2={cx} y2={BR_Y} />
                         <text className="pn-small" x={cx + 8} y={135}>
-                          veth
+                          가상 케이블
                         </text>
                       </g>
                       <g className="pn-box" data-state={state(`${id}.pod${n}`)} data-role={pod === SENDER ? 'from' : pod === dst ? 'to' : undefined}>
@@ -244,37 +287,37 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
                 <g className="pn-box" data-state={state(`${id}.br`)}>
                   <rect x={nx + 16} y={BR_Y} width={NODE_W - 32} height={30} rx="8" />
                   <text className="pn-detail" x={nx + NODE_W / 2} y={BR_Y + 19} textAnchor="middle">
-                    cni0 · {node.gateway}
+                    {pluginInfo.localDescription} · {pluginInfo.localName}
                   </text>
                 </g>
 
                 <g className="pn-box" data-state={state(`${id}.rt`)}>
                   <rect x={nx + 16} y={BOX_Y} width={150} height={BOX_H} rx="10" />
                   <text className="pn-name" x={nx + 91} y={BOX_Y + 23} textAnchor="middle">
-                    라우팅 표
+                    길 찾기
                   </text>
                   <text className="pn-detail" x={nx + 91} y={BOX_Y + 42} textAnchor="middle">
-                    ip route
+                    라우팅 표
                   </text>
                 </g>
 
                 <g className="pn-box" data-state={state(`${id}.vx`)} data-off={mode === 'direct' || undefined}>
                   <rect x={nx + 182} y={BOX_Y} width={150} height={BOX_H} rx="10" />
                   <text className="pn-name" x={nx + 257} y={BOX_Y + 23} textAnchor="middle">
-                    flannel.1
+                    패킷 포장
                   </text>
                   <text className="pn-detail" x={nx + 257} y={BOX_Y + 42} textAnchor="middle">
-                    {mode === 'overlay' ? `VXLAN · mtu ${podMtu('overlay')}` : '직접 라우팅엔 없음'}
+                    {mode === 'overlay' ? pluginInfo.tunnelDevice : '이 방식에선 사용 안 함'}
                   </text>
                 </g>
 
                 <g className="pn-box" data-state={state(`${id}.eth`)}>
                   <rect x={nx + 90} y={ETH_Y} width={168} height={ETH_H} rx="10" />
                   <text className="pn-name" x={nx + 174} y={ETH_Y + 18} textAnchor="middle">
-                    eth0
+                    노드 네트워크
                   </text>
                   <text className="pn-detail" x={nx + 174} y={ETH_Y + 36} textAnchor="middle">
-                    {node.ip} · mtu {LINK_MTU}
+                    {node.ip}
                   </text>
                 </g>
               </g>
@@ -295,62 +338,65 @@ export default function PodNetworkPath({ target: initialTarget = 'other', mode: 
         </div>
         <p className="viz-step__body">{stage.body}</p>
 
-        {stage.table && (
-          <div className="pn-table">
-            <p className="pn-table__owner">{stage.table.owner}</p>
-            <ol>
-              {stage.table.rows.map((row, i) => (
-                <li key={row} data-hit={i === stage.table!.hit || undefined}>
-                  <code>{row}</code>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+        <details className="pn-advanced">
+          <summary>IP 주소와 헤더 자세히 보기</summary>
+          {stage.table && (
+            <div className="pn-table">
+              <p className="pn-table__owner">{stage.table.owner}</p>
+              <ol>
+                {stage.table.rows.map((row, i) => (
+                  <li key={row} data-hit={i === stage.table!.hit || undefined}>
+                    <code>{row}</code>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
 
-        <ol className="pn-packet" aria-label="지금 패킷의 헤더. 바깥쪽부터">
-          {outer.map((h) => (
-            <li key={h.name} data-layer="outer">
+          <ol className="pn-packet" aria-label="지금 패킷의 헤더. 바깥쪽부터">
+            {outer.map((h) => (
+              <li key={h.name} data-layer="outer">
+                <span className="pn-packet__name">
+                  {h.name} <small>{h.bytes}B</small>
+                </span>
+                <span className="pn-packet__text">{h.text}</span>
+              </li>
+            ))}
+            <li data-layer="inner">
               <span className="pn-packet__name">
-                {h.name} <small>{h.bytes}B</small>
+                {stage.wrapped ? '안쪽 IP' : 'IP'} <small>20B</small>
               </span>
-              <span className="pn-packet__text">{h.text}</span>
+              <span className="pn-packet__text">
+                {SENDER.ip} → {dst.ip}
+              </span>
             </li>
-          ))}
-          <li data-layer="inner">
-            <span className="pn-packet__name">
-              {stage.wrapped ? '안쪽 IP' : 'IP'} <small>20B</small>
-            </span>
-            <span className="pn-packet__text">
-              {SENDER.ip} → {dst.ip}
-            </span>
-          </li>
-          <li data-layer="data">
-            <span className="pn-packet__name">데이터</span>
-          </li>
-        </ol>
-      </div>
+            <li data-layer="data">
+              <span className="pn-packet__name">데이터</span>
+            </li>
+          </ol>
 
-      <div className="pn-mtu">
-      <dl className="viz-readout">
-        <div>
-          <dt>노드 eth0 MTU</dt>
-          <dd>{LINK_MTU}</dd>
-        </div>
-        <div>
-          <dt>감싸는 데 드는 바이트</dt>
-          <dd>{overhead}</dd>
-        </div>
-        <div>
-          <dt>파드 eth0 MTU</dt>
-          <dd>{podMtu(mode)}</dd>
-        </div>
-      </dl>
-        <p className="pn-mtu__note">
-          {mode === 'overlay'
-            ? `${OVERHEAD.map((h) => `${h.name} ${h.bytes}`).join(' + ')} = ${overhead}`
-            : '덧붙는 헤더가 없어 노드와 같은 MTU를 씁니다'}
-        </p>
+          <div className="pn-mtu">
+            <dl className="viz-readout">
+              <div>
+                <dt>노드 eth0 MTU</dt>
+                <dd>{LINK_MTU}</dd>
+              </div>
+              <div>
+                <dt>감싸는 데 드는 바이트</dt>
+                <dd>{overhead}</dd>
+              </div>
+              <div>
+                <dt>파드 eth0 MTU</dt>
+                <dd>{podMtu(mode)}</dd>
+              </div>
+            </dl>
+            <p className="pn-mtu__note">
+              {mode === 'overlay'
+                ? `${OVERHEAD.map((h) => `${h.name} ${h.bytes}`).join(' + ')} = ${overhead}`
+                : '덧붙는 헤더가 없어 노드와 같은 MTU를 씁니다'}
+            </p>
+          </div>
+        </details>
       </div>
 
       <StepControls stepper={stepper} labels={stages.map((s) => s.title)} />

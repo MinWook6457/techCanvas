@@ -2,6 +2,79 @@
   min-width: 620px;
 }
 
+.pn-guide {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.pn-guide p {
+  margin: 0;
+}
+
+.pn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+}
+
+.pn-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pn-legend__mark {
+  display: inline-block;
+  flex: none;
+}
+
+.pn-legend__mark--path {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--s1);
+}
+
+.pn-legend__mark--packet {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--s1);
+}
+
+.pn-legend__mark--wrap {
+  width: 11px;
+  height: 11px;
+  border: 3px solid var(--s2);
+  border-radius: 50%;
+}
+
+.pn-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.pn-choice__label {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.pn-choice__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
 /* ---- 노드와 장치 ---- */
 .pn-node {
   fill: var(--surface-2);
@@ -257,4 +330,37 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-3);
+}
+
+.pn-advanced {
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.pn-advanced summary {
+  padding: 0.65rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pn-advanced[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .pn-choice {
+    width: 100%;
+  }
+
+  .pn-choice .viz-seg {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pn-choice .viz-seg button {
+    font-size: 0.75rem;
+    padding-inline: 0.5rem;
+  }
 }
