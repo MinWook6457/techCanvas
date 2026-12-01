@@ -44,6 +44,7 @@ const TAG_SLUGS: Record<string, string> = {
   해시: 'hash',
   동시성: 'concurrency',
   성능: 'performance',
+  분산: 'distributed',
 };
 
 /**

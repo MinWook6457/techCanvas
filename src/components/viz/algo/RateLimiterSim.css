@@ -1,0 +1,160 @@
+.rt .viz-field[data-off] {
+  opacity: 0.5;
+}
+
+.rt-limit {
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+.rt-stage svg {
+  min-width: 600px;
+}
+
+.rt-win {
+  fill: transparent;
+}
+
+.rt-win[data-show][data-odd] {
+  fill: var(--surface-2);
+}
+
+.rt-win[data-show] {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.rt-slide {
+  fill: var(--s1);
+  opacity: 0.12;
+}
+
+.rt-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.rt-tick,
+.rt-cap-label {
+  fill: var(--ink-3);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.rt-cap-label {
+  text-anchor: start;
+}
+
+.rt-count {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.rt-count[data-full] {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.rt-lane {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.rt-pass {
+  fill: var(--s1);
+}
+
+.rt-reject {
+  fill: none;
+  stroke: var(--s2);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rt-chart-title,
+.rt-glyph-title {
+  fill: var(--ink-2);
+  font-size: 11px;
+}
+
+.rt-glyph-title {
+  text-anchor: middle;
+}
+
+.rt-cap {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.rt-line {
+  fill: none;
+  stroke: var(--s3);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.rt-now {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.rt-bucket {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.rt-token {
+  fill: var(--s3);
+  stroke: var(--s3);
+  stroke-width: 1.2;
+  transition: fill-opacity 0.15s;
+}
+
+.rt-drip circle {
+  fill: var(--s3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rt-drip circle {
+    animation: rt-drip 0.8s ease-in infinite;
+  }
+}
+
+@keyframes rt-drip {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+.rt-drip-label {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.rt-glyph-num {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.rt-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.rt-panel .viz-legend svg {
+  display: block;
+}

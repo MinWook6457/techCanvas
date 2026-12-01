@@ -30,13 +30,19 @@ interface Props {
     | 'bluegreen'
     | 'autoscale'
     | 'cores'
-    | 'stream';
+    | 'stream'
+    | 'ring'
+    | 'bucket';
 }
 const threadBars = [86, 132, 48, 110, 24];
 const idleConnections = [
   [44, 40], [70, 62], [40, 84], [72, 108], [46, 132], [92, 34], [98, 88], [94, 140],
 ];
 const { kind } = Astro.props;
+const onCircle = (deg: number, r: number) => [160 + r * Math.sin((deg * Math.PI) / 180), 90 - r * Math.cos((deg * Math.PI) / 180)];
+const ringServers = [20, 115, 200, 290];
+const ringKeys = [8, 32, 44, 56, 80, 98, 130, 150, 172, 188, 215, 240, 262, 278, 305, 322, 340, 352];
+const bucketSlots = [2, 1, 5, 1, 0, 4];
 const bars = [38, 74, 22, 96, 54, 110, 30, 82, 64, 46];
 const probabilities = [150, 84, 46, 30, 8];
 const clusters = [
@@ -430,6 +436,40 @@ const clusters = [
         <rect x="36" y="128" width="82" height="10" rx="3" class="t-mute" />
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <rect x={124 + i * 19} y="128" width="13" height="10" rx="3" class={i === 8 ? 't-hot' : 't-fill'} />)}
         <path d="M30 144.5H296" class="t-base" />
+      </g>
+    )
+  }
+  {
+    kind === 'ring' && (
+      <g>
+        <circle cx="160" cy="90" r="58" class="t-edge" />
+        <path d={`M${onCircle(20, 58).join(' ')} A58 58 0 0 1 ${onCircle(65, 58).join(' ')}`} class="t-rail t-rail--hot" />
+        {ringKeys.map((d) => {
+          const [x, y] = onCircle(d, 44);
+          return <circle cx={x} cy={y} r="3.5" class={d > 20 && d < 65 ? 't-hot' : 't-mute'} />;
+        })}
+        {ringServers.map((d) => {
+          const [x, y] = onCircle(d, 58);
+          return <circle cx={x} cy={y} r="9" class="t-node t-node--blue" />;
+        })}
+        <circle cx={onCircle(65, 58)[0]} cy={onCircle(65, 58)[1]} r="10" class="t-hot t-ringed" />
+      </g>
+    )
+  }
+  {
+    kind === 'bucket' && (
+      <g>
+        <circle cx="86" cy="22" r="5" class="t-aqua" />
+        <circle cx="86" cy="40" r="5" class="t-aqua" />
+        <path d="M44 58 V136 Q44 148 56 148 H116 Q128 148 128 136 V58" class="t-edge" />
+        {[[66, 132], [86, 132], [106, 132], [76, 114], [96, 114]].map(([x, y]) => <circle cx={x} cy={y} r="8" class="t-fill" />)}
+        <path d="M168 102.5 H296" class="t-link" />
+        {bucketSlots.map((n, i) =>
+          Array.from({ length: n }, (_, k) => (
+            <rect x={174 + i * 20} y={134 - k * 15} width="14" height="11" rx="3" class={k < 3 ? 't-fill' : 't-hot'} />
+          )),
+        )}
+        <path d="M166 148.5 H298" class="t-base" />
       </g>
     )
   }
