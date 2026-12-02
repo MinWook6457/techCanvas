@@ -1,0 +1,459 @@
+/* 주제가 넷이라 좁은 화면에서는 버튼이 줄을 바꾼다 */
+.lc-seg {
+  flex-wrap: wrap;
+}
+
+.lc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding: 0.65rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+  min-height: 3.2rem;
+}
+
+.lc-controls .viz-field {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+/* ---- 코드와 그림 ---- */
+.lc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+}
+
+.lc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.9rem 1.1rem;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.lc-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.8rem 1rem;
+}
+
+.lc-cap {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.lc-code {
+  margin: 0 0 0.4rem;
+  padding: 0.5rem 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  counter-reset: lc-line;
+  font-variant-ligatures: none;
+}
+
+.lc-code li {
+  padding: 0 0.7rem 0 0;
+  white-space: pre;
+  color: var(--ink-2);
+  counter-increment: lc-line;
+}
+
+.lc-code li::before {
+  content: counter(lc-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 0.6em;
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.lc-code li[data-focus] {
+  background: var(--accent-wash);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lc-code li[data-error] {
+  background: color-mix(in srgb, var(--critical) 14%, transparent);
+  text-decoration: underline wavy var(--critical);
+  text-underline-offset: 4px;
+}
+
+/* 본문용 pre 스타일(여백, 바탕)을 지우고 콘솔처럼 보이게 한다 */
+.lc-out {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 4px 8px 8px 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.8438rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 2.6em;
+}
+
+.lc-out[data-error] {
+  background: color-mix(in srgb, var(--critical) 16%, var(--surface));
+  color: var(--ink);
+  border-left: 3px solid var(--critical);
+}
+
+/* ---- 음수 나눗셈 ---- */
+.lc-divide svg {
+  width: 100%;
+  height: auto;
+}
+
+.lc-divide text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.lc-axis {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.lc-tick line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.lc-tick[data-zero] text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.lc-exact path {
+  fill: var(--s2);
+}
+
+.lc-divide .lc-exact text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.lc-q circle {
+  fill: var(--s1);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.lc-divide .lc-q text {
+  fill: var(--s1);
+  font-weight: 700;
+}
+
+.lc-move {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 2;
+}
+
+.lc-guide {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.lc-arrowhead {
+  fill: var(--s1);
+}
+
+.lc-divide .lc-rule {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.lc-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+.lc-facts div {
+  display: grid;
+  grid-template-columns: 3.8em 4.2em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.lc-facts dt {
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+}
+
+.lc-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lc-facts span {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+}
+
+/* ---- 정수가 넘칠 때 ---- */
+.lc-bitscene {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lc-bitline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lc-bits {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 8px;
+  gap: 2px;
+}
+
+.lc-bits i {
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lc-bits i[data-on] {
+  background: var(--ink-2);
+  box-shadow: none;
+}
+
+.lc-bits i[data-kind='exp'] {
+  box-shadow: inset 0 0 0 1px var(--s1);
+}
+
+.lc-bits i[data-kind='exp'][data-on] {
+  background: var(--s1);
+}
+
+.lc-bits i[data-kind='frac'] {
+  box-shadow: inset 0 0 0 1px var(--s3);
+}
+
+.lc-bits i[data-kind='frac'][data-on] {
+  background: var(--s3);
+}
+
+.lc-bits i[data-kind='sign'] {
+  box-shadow: inset 0 0 0 1.5px var(--s2);
+}
+
+.lc-bits i[data-kind='sign'][data-on] {
+  background: var(--s2);
+}
+
+.lc-bits i[data-kind='drop'] {
+  box-shadow: inset 0 0 0 1px var(--critical);
+  opacity: 0.75;
+}
+
+.lc-bits i[data-kind='drop'][data-on] {
+  background: var(--critical);
+}
+
+.lc-digit {
+  min-width: 2.6rem;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.lc-readout {
+  margin: 0.2rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.lc-readout b {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lc-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.lc-note--good {
+  color: var(--good);
+}
+
+.lc-note--bad {
+  color: var(--critical);
+}
+
+.lc-legend {
+  margin-bottom: 0.2rem;
+}
+
+/* ---- 문자열, 함수: 변수와 객체 ---- */
+.lc-mem {
+  width: 100%;
+  height: auto;
+}
+
+.lc-mem text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+.lc-box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.lc-obj {
+  stroke: var(--s3);
+}
+
+.lc-fn {
+  stroke: var(--s2);
+}
+
+.lc-cell {
+  stroke: var(--s1);
+}
+
+.lc-cell[data-error] {
+  stroke: var(--critical);
+  stroke-dasharray: 4 3;
+}
+
+.lc-mem .lc-var {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lc-mem .lc-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lc-mem .lc-memnote {
+  font-size: 12.5px;
+  fill: var(--ink-2);
+}
+
+.lc-mem .lc-memnote--bad {
+  fill: var(--critical);
+  font-weight: 650;
+}
+
+.lc-dot {
+  fill: var(--s1);
+}
+
+.lc-ref {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 1.8;
+}
+
+.lc-ref[data-error] {
+  stroke: var(--critical);
+  stroke-dasharray: 5 4;
+}
+
+.lc-refhead {
+  fill: var(--s1);
+}
+
+/* ---- 세 언어 비교 ---- */
+.lc-compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.lc-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lc-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.lc-card__name {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.lc-card__out {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lc-card__out[data-error] {
+  color: var(--critical);
+  font-family: var(--font-sans);
+}
+
+/* 좁은 화면: 그림을 코드 아래로 내린다 */
+@media (max-width: 40rem) {
+  .lc-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .lc-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
