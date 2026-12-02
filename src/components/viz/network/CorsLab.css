@@ -1,0 +1,399 @@
+/* 장면 버튼이 다섯이라 좁은 화면에서는 줄을 바꾼다 */
+.cx-seg {
+  flex-wrap: wrap;
+}
+
+.cx-toolbar__label {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.cx-seg button[data-mono] {
+  font-family: var(--font-mono);
+}
+
+.cx-seg button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- 조작부: 요청 쪽과 응답 헤더 쪽 ---- */
+.cx-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.cx-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 1.1rem 0.85rem;
+  border: 0;
+}
+
+.cx-group + .cx-group {
+  border-left: 1px solid var(--line);
+}
+
+.cx-group legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 0.15rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.8438rem;
+  font-weight: 700;
+}
+
+/* 이름표를 버튼 묶음 위에 올린다. 두 칸으로 나눠도 버튼이 한 줄에 들어가게 */
+.cx-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.cx-row[data-off] .cx-key {
+  opacity: 0.45;
+}
+
+.cx-key {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.cx-key[data-mono] {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.cx-row .cx-seg button {
+  padding: 0.22rem 0.55rem;
+  white-space: nowrap;
+}
+
+.cx-seg button[data-mono] {
+  font-size: 0.74rem;
+}
+
+.cx-hint {
+  margin: 0.2rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* 출처 비교: 페이지와 API 의 출처를 위아래로 두고 다른 칸을 칠한다 */
+.cx-origin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.cx-origin[data-off] {
+  opacity: 0.45;
+}
+
+.cx-origin__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.cx-origin__who {
+  flex: 0 0 2.6rem;
+  color: var(--ink-2);
+}
+
+.cx-origin code {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.cx-origin code span[data-diff] {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--s2) 24%, transparent);
+  box-shadow: inset 0 0 0 1px var(--s2);
+  font-weight: 700;
+}
+
+.cx-origin__verdict {
+  margin: 0.1rem 0 0;
+  color: var(--critical);
+  font-weight: 650;
+}
+
+.cx-origin__verdict[data-same] {
+  color: var(--good);
+}
+
+.cx-origin[data-off] .cx-origin__verdict {
+  color: var(--ink-2);
+}
+
+/* ---- 메시지 흐름 ---- */
+.cx-stage {
+  padding: 0.4rem 0.6rem;
+}
+
+/* 전역의 .viz-stage svg { width: 100% } 를 그대로 두되 좁은 화면에서는 가로로 밀어 본다 */
+.viz-stage .cx-svg {
+  min-width: 620px;
+  margin-inline: auto;
+}
+
+.cx-svg text {
+  font-family: var(--font-sans);
+  fill: var(--ink);
+}
+
+.cx-lane line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.cx-lane rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.cx-lane[data-off] {
+  opacity: 0.4;
+}
+
+.cx-svg .cx-lane__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cx-svg .cx-lane__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.cx-msg line {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+
+.cx-msg[data-tone='preflight'] line {
+  stroke: var(--s2);
+}
+
+.cx-msg[data-tone='ok'] line {
+  stroke: var(--good);
+}
+
+.cx-msg[data-tone='bad'] line {
+  stroke: var(--critical);
+}
+
+.cx-msg[data-tone='skip'] line {
+  stroke: var(--line-strong);
+  stroke-dasharray: 6 5;
+}
+
+.cx-head {
+  fill: var(--ink-2);
+}
+
+.cx-head.cx-arr-pre {
+  fill: var(--s2);
+}
+
+.cx-head.cx-arr-ok {
+  fill: var(--good);
+}
+
+.cx-head.cx-arr-bad {
+  fill: var(--critical);
+}
+
+.cx-head.cx-arr-skip {
+  fill: var(--line-strong);
+}
+
+/* 글자가 생명선 위에 겹쳐도 읽히게 바탕색 테두리를 두른다 */
+.cx-msg text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.cx-svg .cx-msg__title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cx-svg .cx-msg[data-tone='preflight'] .cx-msg__title {
+  fill: var(--s2);
+}
+
+.cx-svg .cx-msg[data-tone='ok'] .cx-msg__title {
+  fill: var(--good);
+}
+
+.cx-svg .cx-msg[data-tone='bad'] .cx-msg__title {
+  fill: var(--critical);
+}
+
+.cx-svg .cx-msg[data-tone='skip'] .cx-msg__title {
+  fill: var(--ink-3);
+}
+
+.cx-svg .cx-msg__line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.cx-svg .cx-msg[data-tone='skip'] .cx-msg__line {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--critical);
+}
+
+.cx-cross circle {
+  fill: var(--surface);
+  stroke: var(--critical);
+  stroke-width: 1.5;
+}
+
+.cx-cross path {
+  stroke: var(--critical);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.cx-note rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.cx-note[data-tone='good'] rect {
+  stroke: var(--good);
+  fill: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.cx-note[data-tone='bad'] rect {
+  stroke: var(--critical);
+  fill: color-mix(in srgb, var(--critical) 10%, var(--surface));
+}
+
+.cx-note[data-tone='warn'] rect {
+  stroke: var(--s2);
+  stroke-dasharray: 5 3;
+  fill: color-mix(in srgb, var(--s2) 10%, var(--surface));
+}
+
+/* 서버가 실제로 일을 했다는 표시 */
+.cx-note[data-tone='info'] rect {
+  stroke: var(--s3);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--s3) 14%, var(--surface));
+}
+
+.cx-svg .cx-note__title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cx-svg .cx-note[data-tone='good'] .cx-note__title {
+  fill: var(--good);
+}
+
+.cx-svg .cx-note[data-tone='bad'] .cx-note__title {
+  fill: var(--critical);
+}
+
+.cx-svg .cx-note__sub {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+
+/* ---- 서버 로그와 콘솔 ---- */
+.cx-logs {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.6rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.cx-log {
+  min-width: 0;
+}
+
+.cx-log__cap {
+  margin: 0 0 0.25rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.cx-log ol {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  list-style: none;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 4px 8px 8px 4px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  min-height: 2.6em;
+}
+
+.cx-log li {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cx-log li + li {
+  margin-top: 0.2rem;
+}
+
+.cx-log li[data-dim] {
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+}
+
+.cx-log li[data-tone='ok'] {
+  color: var(--good);
+  font-weight: 650;
+}
+
+.cx-log li[data-tone='bad'] {
+  color: var(--critical);
+}
+
+/* 좁은 화면: 두 묶음을 위아래로 쌓고 이름표를 버튼 위로 올린다 */
+@media (max-width: 46rem) {
+  .cx-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-group + .cx-group {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .cx-logs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

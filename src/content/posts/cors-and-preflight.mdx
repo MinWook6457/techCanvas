@@ -1,0 +1,107 @@
+---
+title: 서버는 200을 보냈는데 브라우저가 버렸다
+description: 서버 로그에는 200이 찍혔는데 콘솔에는 CORS 오류가 나고 JS는 응답을 받지 못합니다. 응답을 막은 쪽은 서버가 아닌 브라우저입니다. 요청과 응답 헤더를 바꿔 보면 사전 요청이 나가는 때와 서버에 닿는 것, JS가 받는 것이 함께 달라집니다.
+date: 2026-12-02T20:00:00+09:00
+category: web
+visuals: [인터랙티브]
+tags: [HTTP, 보안, 브라우저]
+---
+
+import Figure from '@/components/Figure.astro';
+import CorsLab from '@/components/viz/network/CorsLab';
+
+주문 API를 부르는 버튼을 만들었다고 해 봅니다. 눌러 보면 화면에는 변화가 없고 콘솔에 `blocked by CORS policy`가 들어간 빨간 줄이 뜹니다. 그런데 서버 로그에는 `POST /api/orders 200`이 멀쩡히 찍혀 있고 주문도 데이터베이스에 들어가 있습니다.
+
+서버는 할 일을 다 했습니다. 응답을 버린 것은 브라우저입니다. 브라우저는 페이지를 내준 출처와 API의 출처를 비교하고 둘이 다르면 응답 헤더에 허락이 적혀 있는지 봅니다. 허락이 없으면 받아 온 응답을 스크립트에 넘기지 않고 `fetch`는 `TypeError`로 끝납니다. 출처는 scheme, 호스트, 포트를 묶은 것이라서 `localhost:3000`과 `localhost:8080`도 서로 다른 출처입니다.
+
+글로 읽으면 이 과정이 한 덩어리로 보입니다. 실제로는 요청의 모양에 따라 브라우저가 먼저 `OPTIONS`로 물어보기도 하고 그 답이 마음에 들지 않으면 본 요청을 아예 보내지 않기도 합니다. 그래서 서버 로그에 남는 줄이 경우마다 다릅니다.
+
+<Figure caption="왼쪽 묶음은 페이지의 JS가 보내는 요청, 오른쪽 묶음은 서버가 붙이는 응답 헤더입니다. 무엇을 바꾸든 메시지 흐름과 서버 로그, 콘솔이 함께 바뀝니다. 주소는 예시입니다. 실제 검증은 Chromium 156.0.8078.100에서 페이지 서버와 API 서버를 따로 띄우고 그림이 만들 수 있는 11,520가지 조합을 모두 보내 사전 요청의 도착, 본 요청의 처리, JS가 받은 결과를 대조했습니다. 콘솔 문구도 같은 브라우저에서 받아 적었습니다. 본 응답에는 검사에 쓰이는 Allow-Origin과 Allow-Credentials만 적었고 Cookie 줄은 로그인 쿠키가 있다고 보고 그렸습니다.">
+  <CorsLab client:visible />
+</Figure>
+
+## 그림에서 해 볼 것
+
+- 첫 장면에서 Allow-Origin을 `*`로 바꿔 봅니다. 서버 로그는 그대로 한 줄인데 이번에는 JS가 응답을 받습니다.
+- Allow-Origin을 다시 없음으로 돌리고 Content-Type을 `application/json`으로 바꿉니다. 이제 `OPTIONS`가 먼저 나가고 서버 로그에는 그 한 줄만 남습니다. 본 요청인 `POST`는 서버에 닿지도 않았습니다.
+- '쿠키와 \*'에서 Allow-Origin을 페이지 출처로 바꾸면 통과합니다. 그 상태로 Allow-Credentials를 없음으로 돌리면 다시 막힙니다.
+- API 출처를 '같은 출처'로 바꾸면 나머지를 무엇으로 골라도 통과합니다.
+
+## 출처가 다를 때만 브라우저가 끼어든다
+
+브라우저는 한 페이지의 스크립트가 다른 출처의 응답을 마음대로 읽지 못하게 막아 둡니다. 낯선 사이트의 스크립트가 내 쿠키를 실어 은행 API를 부르고 응답까지 읽는다면 곤란합니다. CORS는 이 기본 규칙에 서버가 응답 헤더로 예외를 여는 방법입니다.
+
+같은 출처인지는 scheme, 호스트, 포트가 모두 같은지로 정하고 경로는 보지 않습니다.
+
+| 페이지 | 요청하는 곳 | 다른 칸 |
+| --- | --- | --- |
+| `https://shop.example.com` | `https://api.example.com` | 호스트 |
+| `https://shop.example.com` | `http://shop.example.com` | scheme |
+| `http://localhost:4471` | `http://127.0.0.1:4471` | 호스트 |
+
+마지막 줄의 두 주소는 같은 컴퓨터의 같은 포트를 가리키지만 검증한 브라우저는 다른 호스트로 보고 응답을 막았습니다.
+
+## 사전 요청이 나가는 경우와 나가지 않는 경우
+
+Fetch 명세는 요청을 두 갈래로 나눕니다. 메서드가 GET, HEAD, POST 가운데 하나이고 스크립트가 직접 붙인 헤더가 모두 허용 목록에 들면 브라우저는 곧바로 본 요청을 보냅니다. MDN은 이런 요청을 단순 요청이라고 부릅니다. 허용 목록은 Accept, Accept-Language, Content-Language, Content-Type, Range 다섯 가지이고 Content-Type은 값이 `text/plain`, `multipart/form-data`, `application/x-www-form-urlencoded`일 때만 듭니다. JSON을 보내려고 `application/json`을 붙이거나 `Authorization`을 붙이는 순간 단순 요청에서 빠집니다.
+
+그런 요청 앞에는 `OPTIONS` 요청이 하나 더 나갑니다. 이것이 사전 요청(preflight)이고 본 요청에서 쓸 메서드와 헤더 이름만 담습니다.
+
+```http
+OPTIONS /api/orders HTTP/1.1
+Origin: https://shop.example.com
+Access-Control-Request-Method: PUT
+Access-Control-Request-Headers: authorization,content-type
+```
+
+헤더 이름은 소문자로 바꿔 정렬한 뒤 쉼표로만 잇고 검증한 Chromium도 그대로 보냈습니다. 서버의 답에 Access-Control-Allow-Origin이 맞게 들어 있고 Allow-Methods와 Allow-Headers가 이 메서드와 헤더를 모두 덮어야 본 요청이 나갑니다. GET, HEAD, POST는 Allow-Methods에 적지 않아도 됩니다.
+
+두 갈래는 허락을 받지 못했을 때의 결과가 크게 다릅니다.
+
+| | 사전 요청 없이 가는 요청 | 사전 요청이 필요한 요청 |
+| --- | --- | --- |
+| 서버에 닿는 것 | 본 요청 | `OPTIONS`, 통과하면 본 요청 |
+| 응답 헤더가 허락하지 않으면 | 서버는 이미 처리했고 JS만 응답을 못 읽는다 | 본 요청이 나가지 않는다 |
+| 서버 로그 | `POST /api/orders 200` | `OPTIONS /api/orders 204` 한 줄 |
+
+글머리의 장면은 왼쪽 칸입니다. `text/plain`으로 보낸 POST는 HTML 폼으로도 보낼 수 있는 모양이라서 브라우저가 미리 묻지 않습니다. Fetch 명세도 서버는 다른 출처의 페이지가 사전 요청 없는 요청을 보낼 수 있다고 예상해야 한다고 적고 있습니다. 그러니 CORS 설정으로 상태를 바꾸는 API를 지킬 수는 없습니다. 막아야 하는 요청은 서버가 따로 검사해야 합니다.
+
+## credentials와 `*`
+
+`fetch`의 기본값 `credentials: 'same-origin'`은 같은 출처에만 쿠키를 보냅니다. 다른 출처에 로그인 쿠키를 실으려면 `'include'`를 줘야 하고 그러면 서버 쪽 조건이 까다로워집니다. Allow-Origin에 `*`를 쓸 수 없어 페이지의 출처를 그대로 적어야 하고 사전 요청의 응답까지 `Access-Control-Allow-Credentials: true`가 붙어야 합니다. Allow-Methods와 Allow-Headers의 `*`도 와일드카드의 뜻을 잃습니다.
+
+사전 요청에는 쿠키가 실리지 않습니다. 쿠키를 심어 둔 페이지에서 `'include'`로 PUT을 보내 보니 서버 로그의 `OPTIONS`에는 Cookie가 없었고 뒤따른 PUT에만 있었습니다.
+
+명세와 브라우저가 어긋난 곳도 하나 있었습니다. Fetch 명세와 MDN은 `Authorization`이 Allow-Headers의 `*`에 포함되지 않는다고 적고 있는데 Chromium 156은 `*`만으로 Authorization을 통과시켰습니다. 그림은 실제 브라우저를 따르되 이 조합에 경고를 띄웁니다. 브라우저에 따라 막힐 수 있으니 Authorization은 이름을 적어 허용하는 편이 안전합니다.
+
+## 고치는 곳은 서버, 까닭은 콘솔에
+
+명세는 검사에 실패한 응답을 네트워크 오류로 바꾸고 `fetch`는 이를 `TypeError`로 돌려줍니다. 상태 코드도 헤더도 스크립트에는 보이지 않아서 까닭은 콘솔에서 찾아야 합니다. 문구는 명세가 정하지 않아 브라우저마다 다를 수 있고 Chromium 156의 문구는 고칠 곳을 꽤 정확히 짚습니다.
+
+| 콘솔 문구에 든 말 | 고칠 곳 |
+| --- | --- |
+| `No 'Access-Control-Allow-Origin' header` | Allow-Origin |
+| `must not be the wildcard '*'` | `*` 대신 페이지 출처 |
+| `'Access-Control-Allow-Credentials' header` | Allow-Credentials에 `true` |
+| `Method PUT is not allowed` | Allow-Methods에 PUT |
+| `Request header field content-type` | Allow-Headers에 Content-Type |
+| `does not have HTTP ok status` | 사전 요청에 2xx로 답하기 |
+
+사전 요청에는 쿠키도 Authorization도 실리지 않으니 모든 요청에 로그인을 요구하는 인증 필터는 `OPTIONS`에 401을 돌려줍니다. 검증해 보니 Allow 헤더를 모두 붙였어도 상태 코드가 401이면 사전 요청이 실패했습니다. [필터와 인터셉터](/posts/filter-vs-interceptor/)에서 CORS를 필터에 넣을 일로 분류했던 것도 이와 이어집니다. CORS 처리를 인증보다 앞에 두어 `OPTIONS`에 먼저 답하게 합니다.
+
+서버를 고친 뒤에는 브라우저 없이 사전 요청을 흉내 내 볼 수 있습니다.
+
+```bash
+curl -i -X OPTIONS https://api.example.com/api/orders \
+  -H "Origin: https://shop.example.com" \
+  -H "Access-Control-Request-Method: PUT" \
+  -H "Access-Control-Request-Headers: authorization,content-type"
+```
+
+반대로 curl로 보낸 본 요청이 잘 된다고 해서 브라우저에서도 된다는 뜻은 아닙니다. curl은 Origin을 직접 넣지 않는 한 보내지 않고 응답의 CORS 헤더를 읽지도 않습니다. 서버끼리 부르는 호출도 같습니다. 개발 서버의 프록시로 API를 페이지와 같은 출처 아래에 두면 CORS 오류가 사라지는 것도 브라우저가 보기에 같은 출처가 되기 때문입니다.
+
+Allow-Origin에는 출처를 하나만 적습니다. 여러 출처를 받으려면 서버가 요청의 Origin을 허용 목록과 비교해 그 값을 그대로 돌려주고 `Vary: Origin`을 붙여 캐시가 출처별 응답을 섞지 않게 합니다. 사전 요청의 결과는 `Access-Control-Max-Age`만큼 캐시되는데 기본값은 5초이고 MDN에 따르면 Chromium의 상한은 2시간입니다.
+
+## 맺음
+
+[주소창에 URL을 입력하면 일어나는 일](/posts/what-happens-when-you-type-a-url/)에서 따라간 HTTP 요청이 다른 출처로 향하면 브라우저는 그 앞뒤에 검사를 끼워 넣습니다. [HTTPS의 자물쇠](/posts/tls-handshake/)가 길 위에서 엿보는 사람을 막는다면 CORS는 브라우저 안에서 다른 출처의 스크립트가 응답을 읽는 일을 막습니다. 서버로 들어오는 요청을 거르는 일은 여전히 서버의 몫입니다.
