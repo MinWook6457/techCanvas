@@ -112,4 +112,4 @@ javap -c Calc
 
 ## 맺음
 
-컴파일러의 토큰과 [LLM의 토큰](/posts/tokenization-bpe/)은 이름만 같습니다. 컴파일러는 문법으로 토큰의 경계를 정하고 LLM은 자주 붙어 다니는 글자의 통계로 정합니다. 바이트코드는 javac만 만드는 것도 아닙니다. Spring이 [트랜잭션 프록시](/posts/spring-transactional-proxy/)로 쓰는 CGLIB 클래스는 애플리케이션이 실행되는 도중에 바이트코드를 직접 만들어 냅니다. 이렇게 만들어진 바이트코드가 실행될 때 스택과 힙에서 무슨 일이 일어나는지는 다음 글에서 이어 갑니다.
+컴파일러의 토큰과 [LLM의 토큰](/posts/tokenization-bpe/)은 이름만 같습니다. 컴파일러는 문법으로 토큰의 경계를 정하고 LLM은 자주 붙어 다니는 글자의 통계로 정합니다. 바이트코드는 javac만 만드는 것도 아닙니다. Spring이 [트랜잭션 프록시](/posts/spring-transactional-proxy/)로 쓰는 CGLIB 클래스는 애플리케이션이 실행되는 도중에 바이트코드를 직접 만들어 냅니다. 이렇게 만들어진 바이트코드가 실행될 때 스택과 힙에서 무슨 일이 일어나는지는 [다음 글](/posts/call-stack-and-heap/)에서 이어 갑니다.

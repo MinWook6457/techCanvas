@@ -1,0 +1,300 @@
+/* ---- 조작부 ---- */
+.sh-toolbar {
+  gap: 0.6rem 1.1rem;
+}
+
+.sh-n {
+  flex: 1 1 11rem;
+  max-width: 18rem;
+}
+
+.sh-n output {
+  min-width: 2ch;
+  text-align: right;
+}
+
+.sh-cap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+}
+
+/* ---- 코드와 프레임 크기 ---- */
+.sh-src {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 본문용 pre 스타일(여백, 바탕)을 지운다 */
+.sh .sh-code {
+  flex: 1 1 19rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+  /* <= 가 ≤ 한 글자로 붙어 보이지 않게 */
+  font-variant-ligatures: none;
+}
+
+.sh-code__main {
+  color: var(--ink-2);
+}
+
+.sh-sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 15rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.sh-sizes dt {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.sh-sizes dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.sh-sizes b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.sh-sizes strong {
+  font-weight: 700;
+}
+
+.sh-sizes .sh-bad {
+  color: var(--critical);
+}
+
+.sh-sizes .sh-good {
+  color: var(--good);
+}
+
+/* ---- 장면 ---- */
+.sh-stage .sh-svg {
+  min-width: 600px;
+}
+
+.sh-svg text {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  fill: var(--ink);
+}
+
+.sh-svg .sh-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sh-svg .sh-usage {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.sh-svg .sh-usage[data-full] {
+  fill: var(--critical);
+}
+
+.sh-svg .sh-colhead {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.sh-cap-box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+
+.sh-cap-line {
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+
+.sh-frame rect {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.sh-frame[data-current] > rect {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.sh-frame[data-unwinding] > rect {
+  fill: color-mix(in srgb, var(--critical) 10%, var(--surface));
+  stroke: var(--critical);
+}
+
+.sh-svg .sh-frame__label {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sh-chip rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.sh-chip[data-ref] rect {
+  stroke: var(--s1);
+  stroke-width: 1.4;
+}
+
+.sh-svg .sh-chip text {
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.sh-svg .sh-chip .sh-chip__name {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--ink-3);
+}
+
+.sh-chip--local[data-empty] rect {
+  stroke-dasharray: 3 3;
+}
+
+.sh-dot {
+  fill: var(--s1);
+}
+
+.sh-ghost rect {
+  /* 불투명하게 칠해 스택 한도 선이 글자를 가로지르지 않게 한다. 선의 양 끝은 상자 밖으로 나와 보인다 */
+  fill: color-mix(in srgb, var(--critical) 9%, var(--surface));
+  stroke: var(--critical);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 4;
+}
+
+.sh-svg .sh-ghost text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--critical);
+}
+
+.sh-svg .sh-empty {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+
+/* 힙 */
+.sh-obj rect {
+  fill: var(--surface);
+  stroke: var(--s1);
+  stroke-width: 1.6;
+}
+
+.sh-obj__sep {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.sh-svg .sh-obj__label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sh-svg .sh-obj__field {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.sh-svg .sh-obj__val {
+  font-size: 11.5px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+
+.sh-svg .sh-obj__null {
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+
+.sh-obj[data-garbage] {
+  opacity: 0.5;
+}
+
+.sh-obj[data-garbage] rect {
+  stroke: var(--neutral-fill);
+  stroke-dasharray: 4 3;
+}
+
+.sh-obj[data-garbage] .sh-dot {
+  fill: var(--neutral-fill);
+}
+
+/* 참조 화살표 */
+.sh-ref {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 1.6;
+}
+
+.sh-ref--next[data-faint] {
+  stroke: var(--neutral-fill);
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+
+.sh-arrowhead {
+  fill: var(--s1);
+}
+
+.sh-arrowhead--faint {
+  fill: var(--neutral-fill);
+}
+
+/* ---- 설명 ---- */
+.sh-chip-ins[data-kind='error'] {
+  background: var(--critical);
+  color: #fff;
+}
+
+.sh-readout {
+  margin-top: 0.6rem;
+}
+
+.sh-legend {
+  margin-top: 0.6rem;
+}
+
+.sh-legend .sh-legend__dashed i {
+  background: transparent;
+  border: 1.5px dashed var(--neutral-fill);
+}
+
+@media (max-width: 40rem) {
+  .sh-n {
+    max-width: none;
+  }
+}
