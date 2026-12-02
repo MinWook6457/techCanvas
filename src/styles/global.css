@@ -555,15 +555,17 @@ a {
   margin-top: 1.25rem;
 }
 
-.prose > * {
+/*
+ * 그림이 있는 글은 빌드할 때 그림 단위의 구간(.fig-sec)으로 묶인다 (astro.config.mjs 의 rehypeFigureSections).
+ * 그래서 본문 요소는 .prose 바로 아래이거나 구간의 __lead, __text 바로 아래에 있다.
+ */
+.prose > *,
+:is(.fig-sec__lead, .fig-sec__text) > * {
   max-width: var(--measure);
   margin-inline: auto;
 }
 
-.prose > p,
-.prose > ul,
-.prose > ol,
-.prose > blockquote {
+:is(.prose, .fig-sec__lead, .fig-sec__text) > :is(p, ul, ol, blockquote) {
   margin-block: 1.25rem;
 }
 
@@ -661,8 +663,9 @@ a {
   counter-reset: figure;
 }
 
-.prose > .figure {
+:is(.prose, .fig-sec__fig) > .figure {
   max-width: var(--wide);
+  margin-inline: auto;
   margin-block: 2.5rem;
   counter-increment: figure;
 }
@@ -679,13 +682,227 @@ a {
   line-height: 1.6;
 }
 
-.prose > .figure > figcaption::before {
+:is(.prose, .fig-sec__fig) > .figure > figcaption::before {
   content: '그림 ' counter(figure);
   margin-right: 0.6em;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink);
+}
+
+/* ---------------- 읽는 방식: 위아래 / 나란히 ---------------- */
+
+/* 위아래 보기(기본): 구간 상자는 없는 것처럼 보이고 본문은 예전과 똑같이 흐른다 */
+.fig-sec,
+.fig-sec__lead,
+.fig-sec__fig,
+.fig-sec__text {
+  display: contents;
+}
+
+.prose > .fig-sec {
+  max-width: none;
+}
+
+/* 글 머리의 전환 버튼. 나란히 놓을 자리가 있는 넓은 화면에서만 보인다 */
+.layout-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.layout-toggle__seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.layout-toggle button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.layout-toggle button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+/* 책처럼 보기에서만 쓰는 바탕과 아래 막대. 평소에는 없다 */
+.book-backdrop,
+.book-bar {
+  display: none;
+}
+
+/*
+ * 책처럼 보기: 그림은 왼쪽에 고정하고 오른쪽 글은 화면 높이의 쪽으로 나눠 좌우로 넘긴다.
+ * 글은 여러 단(column)으로 흘러 오른쪽에 다음 쪽이 이어지고, 한 쪽 폭만 보이게 잘라 둔다.
+ * 그림이 720~760폭으로 그려져 있어 글 36rem + 간격 3rem + 그림 36rem 이상이 들어가는 80rem부터 켠다.
+ */
+@media (min-width: 80rem) {
+  .layout-toggle {
+    display: flex;
+  }
+
+  :root[data-layout='book'] body:has(.fig-sec) {
+    overflow: hidden;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) {
+    --book-top: calc(60px + 1.5rem);
+    --book-bottom: 4.5rem;
+    --book-page: 36rem;
+    --book-gap: 3rem;
+    --book-fig: min(52rem, calc(100vw - 3rem - var(--book-page) - var(--book-gap)));
+    --book-left: max(1.5rem, calc((100vw - var(--book-fig) - var(--book-gap) - var(--book-page)) / 2));
+  }
+
+  /* 뒤에 있는 글 머리와 목차를 가린다. 사이트 헤더(z-index 50)는 그대로 위에 남는다 */
+  :root[data-layout='book'] .post:has(.fig-sec) .book-backdrop {
+    display: block;
+    position: fixed;
+    inset: 60px 0 0;
+    z-index: 40;
+    background: var(--page);
+  }
+
+  /* 글 쪽 */
+  :root[data-layout='book'] .post:has(.fig-sec) .prose {
+    position: fixed;
+    z-index: 41;
+    top: var(--book-top);
+    bottom: var(--book-bottom);
+    left: calc(var(--book-left) + var(--book-fig) + var(--book-gap));
+    width: var(--book-page);
+    column-width: var(--book-page);
+    column-gap: var(--book-gap);
+    column-fill: auto;
+    overflow: hidden;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) .prose :is(pre, table, blockquote, li) {
+    break-inside: avoid;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) .prose :is(h2, h3) {
+    break-after: avoid;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) :is(.fig-sec__lead, .fig-sec__text) > * {
+    max-width: none;
+  }
+
+  /* 그림 쪽: 왼쪽에 고정. 지금 쪽이 속한 구간의 그림만 보인다 (data-active 는 글 페이지의 스크립트가 붙인다) */
+  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig {
+    display: none;
+    position: fixed;
+    top: var(--book-top);
+    bottom: var(--book-bottom);
+    left: var(--book-left);
+    width: var(--book-fig);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig[data-active] {
+    display: block;
+  }
+
+  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig > .figure {
+    max-width: none;
+    margin: 0;
+  }
+
+  /* 책의 가운데 접히는 선 */
+  :root[data-layout='book'] .post:has(.fig-sec) .book-backdrop::after {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 4.5rem;
+    left: calc(var(--book-left) + var(--book-fig) + var(--book-gap) / 2);
+    border-left: 1px solid var(--line);
+  }
+
+  /* 아래 막대 */
+  :root[data-layout='book'] .post:has(.fig-sec) .book-bar {
+    display: flex;
+    position: fixed;
+    z-index: 42;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 0 1.5rem;
+    border-top: 1px solid var(--line);
+    background: var(--page);
+  }
+
+  .book-bar__title {
+    position: absolute;
+    left: 1.5rem;
+    max-width: calc(50% - 10rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+
+  .book-bar__btn,
+  .book-bar__exit {
+    appearance: none;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .book-bar__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .book-bar__page {
+    min-width: 4.5rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .book-bar__hint {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+
+  .book-bar__exit {
+    position: absolute;
+    right: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
 }
 
 .post-nav {

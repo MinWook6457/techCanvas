@@ -40,6 +40,8 @@ const { post, place, prev, next, related } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, date, category, visuals } = post.data;
 const minutes = readingMinutes(post.body);
+// 그림이 있는 글에만 "나란히 보기"를 고를 수 있다 (구간은 astro.config.mjs 의 rehypeFigureSections 가 묶는다)
+const hasFigure = /<Figure[\s>]/.test(post.body ?? '');
 ---
 
 <BaseLayout title={title} description={description}>
@@ -61,6 +63,21 @@ const minutes = readingMinutes(post.body);
           </div>
         )
       }
+      {
+        hasFigure && (
+          <div class="layout-toggle" role="group" aria-label="읽는 방식">
+            <span class="eyebrow">읽는 방식</span>
+            <span class="layout-toggle__seg">
+              <button type="button" data-layout-set="stack" aria-pressed="true">
+                위아래
+              </button>
+              <button type="button" data-layout-set="book" aria-pressed="false">
+                책처럼
+              </button>
+            </span>
+          </div>
+        )
+      }
     </header>
 
     {place && <SeriesNav place={place} />}
@@ -69,7 +86,174 @@ const minutes = readingMinutes(post.body);
     <div class="prose">
       <Content />
     </div>
+
+    {
+      hasFigure && (
+        <>
+          {/* 책처럼 보기에서만 보인다: 뒤 페이지를 가리는 바탕과 아래 막대 */}
+          <div class="book-backdrop" aria-hidden="true" />
+          <div class="book-bar" role="group" aria-label="쪽 넘기기">
+            <span class="book-bar__title">{title}</span>
+            <button type="button" class="book-bar__btn" data-book-prev aria-label="이전 쪽">
+              ←
+            </button>
+            <span class="book-bar__page" aria-live="polite" data-book-page>
+              1 / 1
+            </span>
+            <button type="button" class="book-bar__btn" data-book-next aria-label="다음 쪽">
+              →
+            </button>
+            <span class="book-bar__hint">← → 키나 휠로 넘깁니다</span>
+            <button type="button" class="book-bar__exit" data-layout-set="stack">
+              위아래로 보기
+            </button>
+          </div>
+        </>
+      )
+    }
   </article>
+
+  {
+    hasFigure && (
+      <script is:inline>
+        (function () {
+          // 고른 방식은 html 의 data-layout 에 두고 브라우저에 기억한다.
+          // 첫 화면의 값은 BaseLayout 의 머리 스크립트가 그리기 전에 정한다.
+          var root = document.documentElement;
+          var wide = matchMedia('(min-width: 80rem)');
+          var calm = matchMedia('(prefers-reduced-motion: reduce)');
+          var prose = document.querySelector('.prose');
+          var sections = Array.prototype.slice.call(document.querySelectorAll('.fig-sec'));
+          var pageLabel = document.querySelector('[data-book-page]');
+          var prevBtn = document.querySelector('[data-book-prev]');
+          var nextBtn = document.querySelector('[data-book-next]');
+          var page = 0;
+          var total = 1;
+          var starts = [];
+
+          function bookOn() {
+            return root.dataset.layout === 'book' && wide.matches;
+          }
+
+          function sync() {
+            var current = root.dataset.layout === 'book' ? 'book' : 'stack';
+            document.querySelectorAll('.layout-toggle [data-layout-set]').forEach(function (b) {
+              b.setAttribute('aria-pressed', String(b.dataset.layoutSet === current));
+            });
+          }
+
+          // 쪽 사이 간격
+          function gapWidth() {
+            return parseFloat(getComputedStyle(prose).columnGap) || 0;
+          }
+
+          // 한 쪽의 폭 + 쪽 사이 간격. 글은 이 간격마다 오른쪽에 다음 쪽이 이어진다.
+          function stepWidth() {
+            return prose.clientWidth + gapWidth();
+          }
+
+          // 쪽 수와, 구간마다 글이 시작하는 쪽을 잰다
+          function measure() {
+            if (!bookOn()) {
+              sections.forEach(function (sec) {
+                var f = sec.querySelector('.fig-sec__fig');
+                if (f) f.removeAttribute('data-active');
+              });
+              prose.scrollLeft = 0;
+              return;
+            }
+            var step = stepWidth();
+            var base = prose.getBoundingClientRect().left - prose.scrollLeft;
+            total = Math.max(1, Math.round((prose.scrollWidth + gapWidth()) / step));
+            starts = sections.map(function (sec) {
+              var first = sec.querySelector('.fig-sec__lead > *, .fig-sec__text > *');
+              return first ? Math.floor((first.getBoundingClientRect().left - base + 1) / step) : null;
+            });
+            go(page, false);
+          }
+
+          function go(n, smooth) {
+            page = Math.max(0, Math.min(total - 1, n));
+            prose.scrollTo({ left: page * stepWidth(), behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
+            // 지금 쪽이 속한 구간의 그림만 왼쪽에 보인다
+            var active = 0;
+            starts.forEach(function (p, i) {
+              if (p !== null && p <= page) active = i;
+            });
+            sections.forEach(function (sec, i) {
+              var f = sec.querySelector('.fig-sec__fig');
+              if (!f) return;
+              if (i === active) f.setAttribute('data-active', '');
+              else f.removeAttribute('data-active');
+            });
+            pageLabel.textContent = page + 1 + ' / ' + total;
+            prevBtn.disabled = page === 0;
+            nextBtn.disabled = page === total - 1;
+          }
+
+          function setLayout(value) {
+            if (value === 'book') root.dataset.layout = 'book';
+            else delete root.dataset.layout;
+            try {
+              localStorage.setItem('layout', value);
+            } catch (e) {}
+            sync();
+            page = 0;
+            requestAnimationFrame(measure);
+          }
+
+          document.querySelectorAll('[data-layout-set]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              setLayout(b.dataset.layoutSet);
+            });
+          });
+          prevBtn.addEventListener('click', function () {
+            go(page - 1, true);
+          });
+          nextBtn.addEventListener('click', function () {
+            go(page + 1, true);
+          });
+
+          // 책처럼 보기에서만: ← → (PageUp, PageDown) 로 쪽을 넘긴다.
+          // 입력란이나 슬라이더처럼 방향키를 스스로 쓰는 요소에 포커스가 있으면 양보한다.
+          document.addEventListener('keydown', function (e) {
+            var back = e.key === 'ArrowLeft' || e.key === 'PageUp';
+            var forward = e.key === 'ArrowRight' || e.key === 'PageDown';
+            if (!back && !forward) return;
+            if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !bookOn()) return;
+            var t = e.target;
+            if (t instanceof Element && t.closest('input, textarea, select, [contenteditable], [role="slider"], [role="tablist"], [role="radiogroup"], canvas')) return;
+            e.preventDefault();
+            go(page + (forward ? 1 : -1), true);
+          });
+
+          // 글 쪽 위에서 휠을 굴려도 넘긴다. 트랙패드가 잇달아 보내는 것은 한 번으로 친다.
+          var wheelAt = 0;
+          prose.addEventListener(
+            'wheel',
+            function (e) {
+              if (!bookOn() || Math.abs(e.deltaY) < 20) return;
+              e.preventDefault();
+              var now = Date.now();
+              if (now - wheelAt < 450) return;
+              wheelAt = now;
+              go(page + (e.deltaY > 0 ? 1 : -1), true);
+            },
+            { passive: false },
+          );
+
+          addEventListener('resize', function () {
+            requestAnimationFrame(measure);
+          });
+          wide.addEventListener('change', measure);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+          addEventListener('load', measure);
+          sync();
+          measure();
+        })();
+      </script>
+    )
+  }
 
   {
     (prev || next) && (

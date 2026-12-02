@@ -111,6 +111,10 @@ const structuredData = post
         } catch (e) {}
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        // 글 읽는 방식(위아래 / 책처럼). 책처럼 보기는 넓은 화면에서만 CSS가 적용한다.
+        try {
+          if (localStorage.getItem('layout') === 'book') document.documentElement.dataset.layout = 'book';
+        } catch (e) {}
       })();
     </script>
   </head>
