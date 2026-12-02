@@ -705,9 +705,9 @@ a {
   max-width: none;
 }
 
-/* 글 머리의 전환 버튼. 나란히 놓을 자리가 있는 넓은 화면에서만 보인다 */
+/* 글 머리의 전환 버튼 (위아래 / 책처럼) */
 .layout-toggle {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1.25rem;
@@ -748,19 +748,159 @@ a {
 }
 
 /*
- * 책처럼 보기: 그림은 왼쪽에 고정하고 오른쪽 글은 화면 높이의 쪽으로 나눠 좌우로 넘긴다.
+ * 책처럼 보기: 글을 화면 높이의 쪽으로 나눠 좌우로 넘긴다.
  * 글은 여러 단(column)으로 흘러 오른쪽에 다음 쪽이 이어지고, 한 쪽 폭만 보이게 잘라 둔다.
- * 그림이 720~760폭으로 그려져 있어 글 36rem + 간격 3rem + 그림 36rem 이상이 들어가는 80rem부터 켠다.
+ * 좁은 화면(80rem 미만)에서는 글이 화면을 다 쓰고 그림은 아래에서 올라오는 판으로 본다.
+ * 넓은 화면에서는 그림을 왼쪽에 고정한다 (아래 @media).
+ * 높이는 top/bottom 으로 잡아 휴대폰 주소창이 늘었다 줄었다 해도 화면에 맞는다.
  */
+:root[data-layout='book'] body:has(.fig-sec) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+:root[data-layout='book'] .post:has(.fig-sec) {
+  --book-top: calc(60px + 1rem);
+  --book-bar: 3.5rem;
+  --book-bottom: calc(var(--book-bar) + 0.75rem);
+  --book-gap: 2rem;
+  --book-page: min(40rem, calc(100vw - 2.5rem));
+  --book-text-left: calc((100vw - var(--book-page)) / 2);
+}
+
+/* 뒤에 있는 글 머리와 목차를 가린다. 사이트 헤더(z-index 50)는 그대로 위에 남는다 */
+:root[data-layout='book'] .post:has(.fig-sec) .book-backdrop {
+  display: block;
+  position: fixed;
+  inset: 60px 0 0;
+  z-index: 40;
+  background: var(--page);
+}
+
+/* 글 쪽 */
+:root[data-layout='book'] .post:has(.fig-sec) .prose {
+  position: fixed;
+  z-index: 41;
+  top: var(--book-top);
+  bottom: var(--book-bottom);
+  left: var(--book-text-left);
+  width: var(--book-page);
+  column-width: var(--book-page);
+  column-gap: var(--book-gap);
+  column-fill: auto;
+  overflow: hidden;
+  /* 세로 밀기는 브라우저에, 가로 밀기는 쪽 넘기기 스크립트에 */
+  touch-action: pan-y;
+}
+
+:root[data-layout='book'] .post:has(.fig-sec) .prose :is(pre, table, blockquote, li) {
+  break-inside: avoid;
+}
+
+:root[data-layout='book'] .post:has(.fig-sec) .prose :is(h2, h3) {
+  break-after: avoid;
+}
+
+:root[data-layout='book'] .post:has(.fig-sec) :is(.fig-sec__lead, .fig-sec__text) > * {
+  max-width: none;
+}
+
+/* 그림은 평소에 숨기고, 지금 쪽이 속한 구간의 그림(data-active)만 꺼내 보인다 */
+:root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig {
+  display: none;
+}
+
+:root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig > .figure {
+  max-width: none;
+  margin: 0;
+}
+
+/* 좁은 화면의 그림 판: 아래 막대 위로 올라와 화면 대부분을 덮는다 */
+:root[data-layout='book'][data-figsheet='open'] .post:has(.fig-sec) .fig-sec__fig[data-active] {
+  display: block;
+  position: fixed;
+  z-index: 42;
+  left: 0;
+  right: 0;
+  top: calc(60px + 0.75rem);
+  bottom: var(--book-bar);
+  padding: 1.25rem 1rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  background: var(--page);
+  box-shadow: 0 -10px 30px rgb(0 0 0 / 0.18);
+}
+
+/* 아래 막대 */
+:root[data-layout='book'] .post:has(.fig-sec) .book-bar {
+  display: flex;
+  position: fixed;
+  z-index: 43;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--book-bar);
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+
+.book-bar__title,
+.book-bar__hint {
+  display: none;
+}
+
+.book-bar__btn,
+.book-bar__exit {
+  appearance: none;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 좁은 화면에서는 "위아래로 보기"를 "위아래"로 줄인다 */
+.book-bar__more {
+  display: none;
+}
+
+.book-bar__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-bar__fig[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+}
+
+.book-bar__page {
+  min-width: 4.25rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.book-bar__exit {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+/* 넓은 화면: 그림은 왼쪽에 고정하고 글은 오른쪽 한 쪽 */
 @media (min-width: 80rem) {
-  .layout-toggle {
-    display: flex;
-  }
-
-  :root[data-layout='book'] body:has(.fig-sec) {
-    overflow: hidden;
-  }
-
   :root[data-layout='book'] .post:has(.fig-sec) {
     --book-top: calc(60px + 1.5rem);
     --book-bottom: 4.5rem;
@@ -768,63 +908,27 @@ a {
     --book-gap: 3rem;
     --book-fig: min(52rem, calc(100vw - 3rem - var(--book-page) - var(--book-gap)));
     --book-left: max(1.5rem, calc((100vw - var(--book-fig) - var(--book-gap) - var(--book-page)) / 2));
+    --book-text-left: calc(var(--book-left) + var(--book-fig) + var(--book-gap));
   }
 
-  /* 뒤에 있는 글 머리와 목차를 가린다. 사이트 헤더(z-index 50)는 그대로 위에 남는다 */
-  :root[data-layout='book'] .post:has(.fig-sec) .book-backdrop {
+  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig[data-active],
+  :root[data-layout='book'][data-figsheet] .post:has(.fig-sec) .fig-sec__fig[data-active] {
     display: block;
-    position: fixed;
-    inset: 60px 0 0;
-    z-index: 40;
-    background: var(--page);
-  }
-
-  /* 글 쪽 */
-  :root[data-layout='book'] .post:has(.fig-sec) .prose {
     position: fixed;
     z-index: 41;
     top: var(--book-top);
     bottom: var(--book-bottom);
-    left: calc(var(--book-left) + var(--book-fig) + var(--book-gap));
-    width: var(--book-page);
-    column-width: var(--book-page);
-    column-gap: var(--book-gap);
-    column-fill: auto;
-    overflow: hidden;
-  }
-
-  :root[data-layout='book'] .post:has(.fig-sec) .prose :is(pre, table, blockquote, li) {
-    break-inside: avoid;
-  }
-
-  :root[data-layout='book'] .post:has(.fig-sec) .prose :is(h2, h3) {
-    break-after: avoid;
-  }
-
-  :root[data-layout='book'] .post:has(.fig-sec) :is(.fig-sec__lead, .fig-sec__text) > * {
-    max-width: none;
-  }
-
-  /* 그림 쪽: 왼쪽에 고정. 지금 쪽이 속한 구간의 그림만 보인다 (data-active 는 글 페이지의 스크립트가 붙인다) */
-  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig {
-    display: none;
-    position: fixed;
-    top: var(--book-top);
-    bottom: var(--book-bottom);
     left: var(--book-left);
+    right: auto;
     width: var(--book-fig);
+    padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-  }
-
-  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig[data-active] {
-    display: block;
-  }
-
-  :root[data-layout='book'] .post:has(.fig-sec) .fig-sec__fig > .figure {
-    max-width: none;
-    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
 
   /* 책의 가운데 접히는 선 */
@@ -837,24 +941,13 @@ a {
     border-left: 1px solid var(--line);
   }
 
-  /* 아래 막대 */
   :root[data-layout='book'] .post:has(.fig-sec) .book-bar {
-    display: flex;
-    position: fixed;
-    z-index: 42;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3.5rem;
-    align-items: center;
-    justify-content: center;
     gap: 0.9rem;
     padding: 0 1.5rem;
-    border-top: 1px solid var(--line);
-    background: var(--page);
   }
 
   .book-bar__title {
+    display: block;
     position: absolute;
     left: 1.5rem;
     max-width: calc(50% - 10rem);
@@ -865,43 +958,23 @@ a {
     font-size: 0.875rem;
   }
 
-  .book-bar__btn,
-  .book-bar__exit {
-    appearance: none;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 9px;
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.9375rem;
-    cursor: pointer;
-  }
-
-  .book-bar__btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  .book-bar__page {
-    min-width: 4.5rem;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
+  .book-bar__more {
+    display: inline;
   }
 
   .book-bar__hint {
+    display: inline;
     color: var(--ink-3);
     font-size: 0.8125rem;
+  }
+
+  .book-bar__fig {
+    display: none;
   }
 
   .book-bar__exit {
     position: absolute;
     right: 1.5rem;
-    font-size: 0.875rem;
-    color: var(--ink-2);
   }
 }
 
