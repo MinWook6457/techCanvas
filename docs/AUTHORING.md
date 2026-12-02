@@ -39,7 +39,7 @@ import Figure from '@/components/Figure.astro';
 import MyViz from '@/components/viz/spring/MyViz';
 ```
 
-- `category`는 `ai | spring | database | web | algorithm | infra | devtools` 중 하나.
+- `category`는 `ai | spring | database | web | algorithm | infra | devtools | runtime` 중 하나.
 - `visuals`는 `애니메이션 | 인터랙티브 | 3D` 중에서.
 - `thumb`은 적지 않습니다. 썸네일은 나중에 한꺼번에 붙입니다.
 
